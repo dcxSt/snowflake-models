@@ -1,6 +1,6 @@
 // The outline of a flat crystal: a handle on the Rust model, and how to draw it.
 
-import { ICE, css, mix } from '../lab.js';
+import { AIR, ICE, gray } from '../lab.js';
 
 const SIXTH = Math.PI / 3, [COS, SIN] = [Math.cos(SIXTH / 2), Math.sin(SIXTH / 2)]; // a side faces 30°
 const FINEST = 0.3; // µm between points. Any finer takes much longer and looks the same
@@ -37,7 +37,10 @@ export class Front {
   }
 
   /** Remember the outline, to draw it as a growth line. */
-  keep() { this.bands.push(this.outline.map(a => a.slice())) }
+  keep() {
+    const outline = this.outline.map(a => a.slice());
+    this.bands.push({ outline, path: this.path(outline) });
+  }
 
   /** What it is like along a side, from just past the corner to the middle. */
   get side() {
@@ -63,8 +66,8 @@ export class Front {
     return highest - height(last);
   }
 
-  /** The whole outline as a path. With `magnify`, dents in the sides look deeper than they are. */
-  path([x, y], [cx, cy], scale, magnify = 1) {
+  /** The whole outline as a path, in µm. With `magnify`, dents in the sides look deeper than they are. */
+  path([x, y], magnify = 1) {
     const points = [];
     let highest = 0;
     for (let i = 0; i < x.length; i++) {
@@ -77,10 +80,10 @@ export class Front {
     for (let k = 0; k < 6; k++) {
       const [c, s] = [Math.cos(k * SIXTH), Math.sin(k * SIXTH)];
       const [c2, s2] = [Math.cos((k + 1) * SIXTH), Math.sin((k + 1) * SIXTH)];
-      for (const [px, py] of points) path.lineTo(cx + scale * (px * c - py * s), cy - scale * (px * s + py * c));
+      for (const [px, py] of points) path.lineTo(px * c - py * s, px * s + py * c);
       for (let i = points.length - 2; i > 0; i--) {
         const [px, py] = [points[i][0], -points[i][1]];
-        path.lineTo(cx + scale * (px * c2 - py * s2), cy - scale * (px * s2 + py * c2));
+        path.lineTo(px * c2 - py * s2, px * s2 + py * c2);
       }
     }
     path.closePath();
@@ -98,9 +101,9 @@ export class Front {
     const most = Math.max(air.at(-1), 1e-9);
     air.forEach((sigma, k) => {
       const [i, j] = [k % GRID, Math.floor(k / GRID)];
-      const color = mix([7, 11, 17], [62, 86, 114], Math.min(1, sigma / most));
+      const level = AIR * Math.min(1, sigma / most);
       for (const px of [GRID + i, GRID - 1 - i]) for (const py of [GRID + j, GRID - 1 - j]) {
-        image.data.set([...color, 255], 4 * (py * 2 * GRID + px));
+        image.data.set([level, level, level, 255], 4 * (py * 2 * GRID + px));
       }
     });
     pen.putImageData(image, 0, 0);
@@ -113,7 +116,11 @@ export class Front {
     if (air) {
       const reach = Math.max(width, height) / 2 / scale;
       // look up a bit more than the plate shows, because it keeps zooming out until the next time
-      if (!(performance.now() < this.due) || !(reach < this.hazy)) { this.haze(1.12 * reach); this.due = performance.now() + 90 }
+      const now = performance.now();
+      if (!(now < this.due) || !(reach < this.hazy)) {
+        this.haze(1.12 * reach);
+        this.due = performance.now() + Math.max(90, 15 * (performance.now() - now)); // it takes a while
+      }
       const size = 2 * this.hazy * scale;
       pen.save();
       pen.beginPath();
@@ -124,13 +131,39 @@ export class Front {
       pen.drawImage(this.picture, middle[0] - size / 2, middle[1] - size / 2, size, size);
       pen.restore();
     }
-    const bands = [...this.bands, this.outline];
+    const bands = [...this.bands, { outline: this.outline }];
+    pen.save();
+    pen.translate(...middle);
+    pen.scale(scale, -scale);
     for (let i = bands.length - 1; i >= 0; i--) {
-      const path = this.path(bands[i], middle, scale, magnify);
-      pen.fillStyle = css(mix(ICE.old, ICE.new, bands.length > 1 ? i / (bands.length - 1) : 1));
-      pen.fill(path);
+      const { outline, path } = bands[i];
+      pen.fillStyle = gray(ICE.old + (ICE.new - ICE.old) * (bands.length > 1 ? i / (bands.length - 1) : 1));
+      pen.fill(magnify === 1 && path ? path : this.path(outline, magnify));
     }
+    pen.restore();
   }
 
   discard() { this.model.discard(this.at) }
+}
+
+/** An outline for a row of small plates, with a growth line every `every` µm. */
+export function panel(model, { limit, every = limit / 16, radius = 4, fine = 20, reach = 1.12 * limit, mark, ...settings }) {
+  const { slow, fast, sigma, ...rest } = settings;
+  let crystal, kept, tip;
+  return {
+    start() { crystal?.discard(); crystal = new Front(model, { slow, fast, sigma, radius, fine }); kept = tip = radius },
+    grow() {
+      const goal = tip * 1.004, end = performance.now() + 5;
+      while ((tip = crystal.tip) < goal && performance.now() < end) crystal.step();
+      if (tip >= kept + every) { crystal.keep(); kept += every }
+      return tip < limit;
+    },
+    progress: () => tip / limit,
+    draw(plate) {
+      const scale = plate.side / 2 / reach;
+      crystal.draw(plate.pen, [0, 0, plate.width, plate.height], { scale });
+      mark?.(plate, scale);
+    },
+    ...rest,
+  };
 }

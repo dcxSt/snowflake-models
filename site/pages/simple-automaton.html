@@ -1,66 +1,90 @@
+<p>Clifford Reiter’s model (<a href="https://doi.org/10.1016/S0960-0779%2804%2900374-1">2005</a>) keeps one number
+in each cell of a hexagonal grid, the amount of water <var>u</var>. A cell with <var>u</var> ≥ 1 is ice. All others
+hold vapor, which starts at the same value <var>β</var> everywhere and spreads by diffusion. Cells next to the ice
+collect it until they freeze in turn.</p>
+
+<figure class="main">
+<canvas class="square" id="plate" role="img" aria-label="A flake growing from one frozen cell. Ice is light, vapor is gray, and the air close to the ice is black because its vapor has been used up."></canvas>
+<p class="said" id="said"></p>
+<figcaption><b>Figure 1.</b> A flake growing from one frozen cell. Ice that froze later is lighter, and the gray
+around the crystal is vapor. Press on the plate to add vapor there.</figcaption>
+<div class="controls" id="panel"></div>
+</figure>
+
 <h2>The rule</h2>
-<p>Every hexagon on the plate holds some water. One with 1 or more is ice, and the rest is vapor.
-At each step:</p>
-<ol>
-  <li><b>Collect.</b> Ice, and every cell that touches ice, keeps all the water it has and gains a
-  little extra, γ.</li>
-  <li><b>Spread.</b> Everywhere else, the water evens out with the six neighbors.</li>
-</ol>
-<p>So vapor that drifts into a cell beside the ice is stuck there. When that cell reaches 1 it
-freezes, and then <em>its</em> neighbors are the ones that touch ice.</p>
-<button data-try="zoom">Zoom in and read the numbers</button>
-<p>The first ring starts at 0.35. Each of its cells gets 0.071 from each of the three neighbors
-that hold vapor, plus the 0.001, which makes 0.56. Then it climbs through 0.71, 0.84 and 0.96, and
-freezes on step 5.</p>
+<p>Call a cell receptive if it is ice or has ice next to it. Water in a receptive cell stays where it is and
+increases by a small amount <var>γ</var> per step, which stands for vapor arriving from above and below the plane.
+The water in all other cells diffuses,</p>
+<math display="block"><mi>u</mi><mo>→</mo><mi>u</mi><mo>+</mo><mfrac><mi>α</mi><mn>12</mn></mfrac><mrow><mo>(</mo><munder><mo>∑</mo><mtext>nb</mtext></munder><msub><mi>u</mi><mtext>nb</mtext></msub><mo>−</mo><mn>6</mn><mi>u</mi><mo>)</mo></mrow></math>
+<p>where the sum runs over the six neighbors and receptive neighbors count as zero. Whatever diffuses into a
+receptive cell is added to the water held there.</p>
+<p>Take <var>α</var> = 2.44, <var>β</var> = 0.35 and <var>γ</var> = 0.001. Each cell next to the seed has three
+neighbors that hold vapor and gets 2.44/12 × 0.35 = 0.071 from each of them, so the first step brings it from 0.35
+to 0.564. It passes 1 in the fifth step.</p>
 
-<h2>Why it grows arms</h2>
-<p>Count neighbors around a solid hexagon of ice. A cell along a flat side touches two cells of
-free vapor. A cell just off a corner touches three. So the corners collect 50% more from the very
-first step. They freeze sooner, stick out into fresher air, and collect more still.</p>
-<button data-try="corners">Watch the corners win</button>
-<p>The dark halo is air that the crystal has already drained. Everything the arms compete for is
-outside it. Take the vapor away and feed only the surface, and there is nothing to win by sticking
-out.</p>
-<button data-try="dry">Take away the vapor</button>
+<figure class="wide">
+<div id="steps"></div>
+<figcaption><b>Figure 2.</b> The water <var>u</var> in the cells around the seed during the first five
+steps.</figcaption>
+</figure>
 
-<h2>No two alike, but six the same</h2>
-<p>How does each arm of a snowflake know what the other five are doing? It doesn’t. They only share
-the same weather. A flake falls through moister and drier air, and every change is written into all
-six arms at once. The next flake takes another path and gets another story.</p>
-<button data-try="weather">Let it fall through changing weather</button>
-<p>If that is right, a flake with different weather on one side should come out lopsided. Press on
-the plate to breathe on it.</p>
-<button data-try="breath">Breathe on the right side</button>
+<h2>Branching</h2>
+<p>Around a solid hexagon of ice, a cell on a flat side has two neighbors that hold vapor, and a cell just off a
+corner has three. The corners therefore collect 50% more from the first step on. They freeze sooner, and soon
+they stick out into air that the rest of the crystal has not drained yet, which widens their lead. If there is no
+vapor at all (<var>β</var> = 0), growth comes from <var>γ</var> alone. Every cell at the surface then gets the same
+amount, and the crystal adds one complete ring every 1/<var>γ</var> steps.</p>
 
-<h2>Arms that keep perfect time</h2>
-<p>Look at the pace under the plate. With β at 0.35, every new cell at the tip of an arm takes 13
-steps. That isn’t an average. It is 13 every single time, and it stays 13 if you nudge β.</p>
-<p>The reason is that a cell never hands on its leftovers. Whatever it collects past 1 stays put,
-so each new cell starts from the same position as the last, and a fraction of a step is always
-rounded up. The arm can take 13 steps per cell or 12, but nothing in between.</p>
-<div class="tries">
-  <button data-try="twelve">A little more vapor: 12</button>
-  <button data-try="one">Much more: 1</button>
-</div>
-<p>At 1 step per cell nothing can go any faster, and the grid itself takes over the design. Real
-arms have no such limit. Their speed goes up in proportion to the supersaturation.</p>
+<figure class="wide">
+<canvas id="map" style="aspect-ratio: 7 / 4.25; cursor: pointer" role="img" aria-label="Twenty-eight flakes in a grid. Without vapor they are solid hexagons. With more vapor they become stars, then ferns, then plates full of small holes. A larger gamma fills the gaps between the arms."></canvas>
+<figcaption><b>Figure 3.</b> Flakes with <var>α</var> = 2.44, grown until their arms are 42 cells long.
+<var>β</var> increases to the right and <var>γ</var> upward. Click on a flake to load its settings into
+Figure 1.</figcaption>
+</figure>
 
-<h2>A family portrait</h2>
-<canvas id="family" class="wide" style="aspect-ratio: 7 / 4.3" role="img" aria-label="Twenty-eight small flakes in a grid. With no vapor they are solid hexagons. With more they turn into stars, then ferns, then lacy plates."></canvas>
-<p class="note">Vapor in the air increases to the right, and extra water at the surface increases
-upward. These are growing on this page as well. Pick one to put it on the plate.</p>
+<h2>Speed of the arms</h2>
+<figure class="margin">
+<div id="pace"></div>
+<figcaption><b>Figure 4.</b> Steps it takes to add one cell to the tip of an arm, for <var>α</var> = 2.44 and
+<var>γ</var> = 0.001.</figcaption>
+</figure>
+<p>The line under Figure 1 says how many steps the last cell at the tip of an arm took to freeze. With
+<var>β</var> = 0.35 this number settles at 13 and stays there. Water that a cell collects beyond 1 is not passed on,
+so every new tip cell starts from the same state as the one before it, and the time it needs is rounded up to a whole
+number of steps. An arm can grow at 1/13 or 1/12 of a cell per step but at no speed in between, and small changes of
+<var>β</var> have no effect at all (Figure 4). From <var>β</var> ≈ 0.72 on, the tip freezes one cell per step, the
+fastest possible on a grid.</p>
+<p>The tips of real dendrites have no such plateaus. Their speed is proportional to the supersaturation
+(<a href="https://arxiv.org/abs/1910.06389">Libbrecht 2021</a>).</p>
 
-<h2>Break it</h2>
-<p>α says how fast vapor spreads, and it has a hard limit of 8/3, or about 2.67. Past that, the
-averaging overshoots. Every ripple in the vapor comes back stronger, until ice starts to freeze out
-of thin air.</p>
-<button data-try="broken">Set α to 2.73</button>
+<h2>Changing conditions</h2>
+<p>The six arms of a snow crystal look alike because they grow in the same air at the same time. As the crystal
+falls through moister and drier layers its growth changes, and it changes in the same way on all six arms. Two
+crystals that fall along different paths end up with different patterns. The flakes in Figure 5 imitate this. Each
+has its own random sequence of values for <var>β</var> and <var>γ</var>, which apply to the whole grid at once.</p>
 
-<h2>Where it parts ways with ice</h2>
-<ul>
-  <li><b>Every surface is equally sticky.</b> On real ice a smooth facet can be 100 times slower
-  than a rough corner, and <a href="../#puzzle">the whole puzzle</a> turns on that.</li>
-  <li><b>The air is far too thick.</b> Here vapor is about three times thinner than ice. In real air
-  it is about a million times thinner.</li>
-  <li><b>It is flat.</b> This is really an endless bar with a snowflake for a cross section.</li>
-</ul>
+<figure class="wide">
+<div id="weather"></div>
+<figcaption><b>Figure 5.</b> Four flakes in random weather. <var>β</var> and <var>γ</var> change every 30 to 140
+steps.</figcaption>
+</figure>
+
+<h2>Instability</h2>
+<p>The diffusion rule is an explicit Euler step, and it is only stable for <var>α</var> &lt; 8/3. In each step the
+pattern with the shortest wavelength is multiplied by 1 − 3<var>α</var>/4. Beyond 8/3 this factor is below −1, so
+that the smallest ripple grows and changes sign in every step. After a while ice freezes in places that the crystal
+never reached.</p>
+
+<figure>
+<div id="unstable"></div>
+<figcaption><b>Figure 6.</b> The same flake below and above the stability limit.</figcaption>
+</figure>
+
+<h2>Compared with ice</h2>
+<p>In this model all parts of the surface collect vapor equally well. On ice a smooth facet can be a hundred times
+slower than a rough surface, and most of the shapes in the <a href="../#nakaya">Nakaya diagram</a> depend on that
+difference. The vapor is also far too dense. It has about a third of the density of the ice, where the real ratio is
+one to a million, so it has no time to settle around the growing crystal. And the model is two-dimensional, which
+makes the crystal an infinitely long bar with this cross section. Gravner and Griffeath, whose own model is in
+<a href="../gravner-griffeath/">section 6</a>, still wrote that it does “a remarkably good job of emulating stellar
+dendrites”.</p>

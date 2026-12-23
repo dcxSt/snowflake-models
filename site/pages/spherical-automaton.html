@@ -1,49 +1,57 @@
-<h2>Make the ice 100 times less sticky</h2>
-<p>Two balls of ice start out 1 µm in radius, in the same moist air at −15 °C. On the left, every
-molecule that hits the ice sticks. On the right, only one in a hundred does. How far behind will the
-right one end up?</p>
-<button data-try="race">Start the race</button>
-<p>At first the left ball grows 13.5 times faster. By 10 µm it is down to 2.4 times, and by 100 µm to
-only 1.14 times. The stickiness hardly matters any more.</p>
-<p>That is because a molecule that bounces off a big ball is likely to hit it again, and again,
-before it wanders away. A surface that turns down 99 hits out of 100 still ends up with most of the
-molecules that come near.</p>
+<p>A sphere of ice is the one crystal for which the <a href="../">growth equations</a> have a simple exact solution. It
+shows at what size the growth changes from being limited by the surface to being limited by the air, and it serves as a
+check on the numerical models.</p>
 
-<h2>Two bottlenecks</h2>
-<p>This is the one growing crystal that can be solved exactly:</p>
-<math display="block">
-  <mi>v</mi><mo>=</mo>
-  <mfrac><mrow><mi>α</mi><mspace width=".15em"/><msub><mi>α</mi><mtext>air</mtext></msub></mrow><mrow><mi>α</mi><mo>+</mo><msub><mi>α</mi><mtext>air</mtext></msub></mrow></mfrac>
-  <mspace width=".2em"/><msub><mi>v</mi><mtext>kin</mtext></msub><mi>σ</mi>
-  <mspace width="2em"/><mtext>where</mtext><mspace width="1em"/>
-  <msub><mi>α</mi><mtext>air</mtext></msub><mo>=</mo>
-  <mfrac><msub><mi>X</mi><mn>0</mn></msub><mi>R</mi></mfrac>
-</math>
-<p>Here <i>σ</i> is how much more vapor the air holds than ice needs, <i>R</i> is the radius of the
-ball, and <i>v</i><sub>kin</sub> is 208 µm/s. The smaller of the two α’s is in charge.</p>
+<figure class="main">
+<canvas id="plate" style="aspect-ratio: 2" role="img" aria-label="Cross sections of two growing spheres side by side. In the left one, where every molecule sticks, the growth rings get closer together toward the outside. In the right one they are evenly spaced at first."></canvas>
+<p class="said" id="said"></p>
+<figcaption><b>Figure 1.</b> Cross sections of two spheres that differ only in <var>α</var>. The rings are equal
+intervals of time, and the gray around the spheres is the supersaturation.</figcaption>
+<div class="controls" id="panel"></div>
+</figure>
+
+<h2>Exact solution</h2>
+<p>Around a sphere of radius <var>R</var>, the solution of ∇<sup>2</sup><var>σ</var> = 0 is</p>
+<math display="block"><mi>σ</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>σ</mi><mo>∞</mo></msub><mo>−</mo><mo stretchy="false">(</mo><msub><mi>σ</mi><mo>∞</mo></msub><mo>−</mo><msub><mi>σ</mi><mtext>surf</mtext></msub><mo stretchy="false">)</mo><mspace width=".15em"/><mfrac><mi>R</mi><mi>r</mi></mfrac><mo>.</mo></math>
+<p>The vapor that diffuses to the surface has to equal the vapor that attaches there. This fixes
+<var>σ</var><sub>surf</sub>, and with it the growth speed</p>
+<div class="equation"><math displaystyle="true"><mi>v</mi><mo>=</mo><mfrac><mrow><mi>α</mi><mspace width=".1em"/><msub><mi>α</mi><mtext>diff</mtext></msub></mrow><mrow><mi>α</mi><mo>+</mo><msub><mi>α</mi><mtext>diff</mtext></msub></mrow></mfrac><mspace width=".15em"/><msub><mi>v</mi><mtext>kin</mtext></msub><mspace width=".1em"/><msub><mi>σ</mi><mo>∞</mo></msub><mspace width="1.4em"/></math><math displaystyle="true"><mtext>with</mtext><mspace width="1em"/><msub><mi>α</mi><mtext>diff</mtext></msub><mo>=</mo><mfrac><msub><mi>X</mi><mn>0</mn></msub><mi>R</mi></mfrac><mo>.</mo></math></div>
+<p>The two coefficients combine like conductances in series, so the smaller one controls the growth. They are equal at
+<var>R</var> = <var>X</var><sub>0</sub>/<var>α</var>, which is 15 µm for <var>α</var> = 0.01.</p>
+
+<figure>
 <div id="speeds"></div>
-<p class="note">The dots follow the race. A flat line means the surface is the bottleneck, and a
-falling one means the air is.</p>
-<p>They change places at the radius <i>X</i><sub>0</sub>/α. The length <i>X</i><sub>0</sub> is only
-0.145 µm, about the distance a molecule flies between collisions in ordinary air. So ice that catches
-one molecule in a hundred is in charge of its own growth up to 15 µm. After that, the air is.</p>
-<div class="tries">
-  <button data-try="tiny">Start 10 times smaller</button>
-  <button data-try="thousand">Catch only 1 in 1000</button>
-</div>
+<figcaption><b>Figure 2.</b> Exact growth speed for the two values of <var>α</var> in Figure 1. The dots follow the
+spheres.</figcaption>
+</figure>
 
-<h2>Why this matters for snowflakes</h2>
-<p><b>Small crystals have facets.</b> While the surface is in charge, the slowest parts of it decide
-the shape. Those are the smooth facets, so a young snowflake is a neat hexagonal prism.</p>
-<p><b>Big crystals have branches.</b> Once the air is in charge, whatever sticks out into moister air
-wins, and corners stick out.</p>
-<p><b>Measuring α is hard.</b> Watch a big crystal grow and you learn about the air. To see the
-surface you need a tiny crystal or hardly any air. Kenneth Libbrecht and Mark Rickerby
-<a href="https://doi.org/10.1016/j.jcrysgro.2013.04.037">used both in 2013</a>, with crystals 3 to
-30 µm across and most of the air pumped out.</p>
+<p>Reducing <var>α</var> from 1 to 0.01 makes a sphere of 1 µm grow 13.5 times more slowly, one of 10 µm 2.4 times and
+one of 100 µm only 1.14 times. A molecule that bounces off a large sphere will probably hit it again before it wanders
+away. A surface that rejects 99 of 100 hits still ends up with most of the molecules that reach it.</p>
+<p>This makes <var>α</var> hard to measure. The growth of a large crystal in ordinary air depends almost entirely on the
+air. Libbrecht and Rickerby (<a href="https://doi.org/10.1016/j.jcrysgro.2013.04.037">2013</a>) therefore used crystals of
+3 to 30 µm at about 3% of atmospheric pressure, where <var>X</var><sub>0</sub> is 30 times longer.</p>
 
-<h2>Why snowflakes aren’t balls</h2>
-<p>A ball has to drain more and more air as it grows, so it keeps slowing down. In air at 20%
-supersaturation it needs 23 hours to reach a radius of 1 mm. The arm of a real snowflake covers that
-in about 17 minutes, because its tip stays about 1 µm in radius however long the arm gets.</p>
-<p>Branching is how a crystal gets big while staying small.</p>
+<h2>What <var>X</var><sub>0</sub> means</h2>
+<p>The length <var>X</var><sub>0</sub> is defined as (<var>c</var><sub>sat</sub>/<var>c</var><sub>ice</sub>)
+<var>D</var>/<var>v</var><sub>kin</sub>, where <var>c</var><sub>sat</sub>/<var>c</var><sub>ice</sub> is the density of
+saturated vapor relative to ice and <var>D</var> the diffusion constant. By kinetic theory <var>v</var><sub>kin</sub> is
+the same ratio times <var>v̄</var>/4, where <var>v̄</var> is the mean speed of the molecules, and <var>D</var> is roughly
+<var>λv̄</var>/3, where <var>λ</var> is the mean free path. The densities cancel, and</p>
+<math display="block"><msub><mi>X</mi><mn>0</mn></msub><mo>=</mo><mfrac><mrow><mn>4</mn><mi>D</mi></mrow><mover accent="true"><mi>v</mi><mo stretchy="false">¯</mo></mover></mfrac><mo>≈</mo><mfrac><mn>4</mn><mn>3</mn></mfrac><mi>λ</mi><mo>.</mo></math>
+<p>So <var>α</var><sub>diff</sub> is, up to a factor close to one, the mean free path divided by the radius of the
+crystal.</p>
+
+<h2>Spheres and branches</h2>
+<p>A sphere that is limited by diffusion slows down as it grows, because it has to draw its vapor from ever further away:
+<var>R</var><sup>2</sup> = 2<var>X</var><sub>0</sub><var>v</var><sub>kin</sub><var>σ</var><sub>∞</sub><var>t</var>. In air
+at 20% supersaturation it takes 23 hours to reach a radius of 1 mm. The arm of a stellar snow crystal grows 1 mm in about
+17 minutes. Its tip has a radius of about 1 µm no matter how long the arm is, and so it keeps the speed of a very small
+crystal.</p>
+
+<h2>Numerical version</h2>
+<p>The program divides the air into thin spherical shells and solves for the steady state of <var>σ</var>. Then it freezes
+the shell next to the ice, moves the clock forward by the thickness of the shell divided by <var>v</var>, and solves again.
+Letting the crystal set the clock avoids following the vapor in time, which would take millions of steps per shell because
+the vapor is a million times less dense than the ice. With shells of 0.1 µm, the speed at a radius of 10 µm comes out as
+0.294 µm/s for <var>α</var> = 1 and <var>σ</var><sub>∞</sub> = 10%. The exact value is 0.297 µm/s.</p>

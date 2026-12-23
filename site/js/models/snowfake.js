@@ -1,6 +1,6 @@
 // Snowfakes: a handle on the Rust model, and settings from Gravner and Griffeath's paper.
 
-import { Specimen } from '../solid.js';
+import { Specimen, pose } from '../solid.js';
 
 /**
  * Their tables are numbered by frozen neighbors in the layer, then above or below. Here they are in
@@ -50,4 +50,20 @@ export class Snowfake extends Specimen {
     this.model.step(this.at);
     if (this.next?.when(this)) { this.change(this.next.rule); this.next = null }
   }
+}
+
+/** A snowfake for a row of small plates, seen from `lean` degrees off the top. */
+export function panel(model, { recipe, limit = recipe.limit, lean = 0, spin = 0, cut = false, reach = 1.12 * limit, ...rest }) {
+  let flake, done;
+  return {
+    start() { flake?.discard(); flake = new Snowfake(model, recipe); done = false },
+    grow() { flake.step(); done = Math.max(flake.radius, flake.height) >= limit; return !done },
+    progress: () => Math.max(flake.radius, flake.height) / limit,
+    draw(plate, now, view = {}) {
+      const seen = { lean, spin, cut, ...view };
+      flake.draw(plate, pose(seen.lean, seen.spin), { reach, cut: seen.cut, last: done });
+      return flake.restless;
+    },
+    ...rest,
+  };
 }

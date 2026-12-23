@@ -1,6 +1,6 @@
 // Draws a hexagonal grid. One WebGL canvas, off the page, serves every plate that needs it.
 
-import { ICE } from './lab.js';
+import { ICE, AIR } from './lab.js';
 
 const VERTEX = `#version 300 es
 void main() { gl_Position = vec4(gl_VertexID == 1 ? 3 : -1, gl_VertexID == 2 ? 3 : -1, 0, 1); }`;
@@ -12,8 +12,8 @@ uniform highp sampler2D froze, vapor;
 uniform vec2 screen, center;  // in pixels, and the point in the middle, in cells
 uniform float scale;          // pixels per cell
 uniform float now, latest;    // ice that froze after \`now\` isn't drawn, and \`latest\` is the lightest
-uniform float haze, relief, hot;
-uniform vec3 old, young, air;
+uniform float haze, relief;
+uniform float old, young, air; // the grays of ice and vapor
 out vec4 color;
 
 const vec2 NEAR[6] = vec2[](vec2(1, 0), vec2(0, 1), vec2(-1, 1), vec2(-1, 0), vec2(0, -1), vec2(1, -1));
@@ -36,15 +36,14 @@ float when(vec2 c) {
   return t > now ? -1.0 : t;
 }
 
-vec3 look(vec2 c) {
+float look(vec2 c) {
   float t = when(c);
   if (t < 0.0) {
-    if (haze <= 0.0) return vec3(0.027, 0.043, 0.067);
+    if (haze <= 0.0) return 0.0;
     ivec2 size = textureSize(vapor, 0);
-    return air * clamp(texelFetch(vapor, clamp(ivec2(c) + size / 2, ivec2(0), size - 1), 0).r * haze, 0.0, 1.4);
+    return air * clamp(texelFetch(vapor, clamp(ivec2(c) + size / 2, ivec2(0), size - 1), 0).r * haze, 0.0, 1.6);
   }
-  if (hot > 0.0 && t > now - hot) return vec3(1.0, 0.62, 0.33);
-  vec3 ice = mix(old, young, clamp(t / latest, 0.0, 1.0));
+  float ice = mix(old, young, clamp(t / latest, 0.0, 1.0));
   if (relief <= 0.0) return ice;
   // light it from the upper left, as if every arm were a ridge that slopes toward newer ice
   vec2 slope = vec2(0);
@@ -53,10 +52,10 @@ vec3 look(vec2 c) {
     slope += place(NEAR[k]) * (other < 0.0 ? 1.0 : sign(other - t) * min(1.0, abs(other - t) / 12.0));
   }
   float light = 0.5 * tanh(2.0 * relief * dot(slope, vec2(-0.09, -0.16)));
-  return light > 0.0 ? mix(ice, vec3(1), light) : mix(ice, 0.35 * old, -light);
+  return light > 0.0 ? mix(ice, 1.0, light) : mix(ice, 0.4 * old, -light);
 }
 
-vec3 at(vec2 p) {
+float at(vec2 p) {
   vec2 c = cell(p), v = p - place(c);
   // blend with the cell across the nearest edge, so that edges come out smooth
   float closest = -1.0;
@@ -66,7 +65,7 @@ vec3 at(vec2 p) {
     if (d > closest) { closest = d; across = NEAR[k]; }
   }
   float gap = (0.5 - closest) * scale;
-  vec3 seen = look(c);
+  float seen = look(c);
   if (gap < 0.5) seen = mix(seen, look(c + across), 0.5 - gap);
   if (scale > 9.0) seen *= 1.0 - 0.35 * smoothstep(1.3, 0.3, gap) * smoothstep(9.0, 20.0, scale);
   return seen;
@@ -76,11 +75,11 @@ void main() {
   vec2 p = vec2(gl_FragCoord.x - 0.5 * screen.x, 0.5 * screen.y - gl_FragCoord.y);
   // where cells are hardly bigger than a pixel, look in more than one spot
   float n = scale < 1.6 ? 3.0 : scale < 3.2 ? 2.0 : 1.0;
-  vec3 total = vec3(0);
+  float total = 0.0;
   for (float i = 0.0; i < n; i++) for (float j = 0.0; j < n; j++) {
     total += at((p + (vec2(i, j) + 0.5) / n - 0.5) / scale + center);
   }
-  color = vec4(total / (n * n), 1);
+  color = vec4(vec3(total / (n * n)), 1);
 }`;
 
 let shared;
@@ -136,10 +135,9 @@ export class HexGrid {
 
   /**
    * Draw it on a plate. `scale` is in CSS pixels per cell, `center` the point in the middle.
-   * `box` limits it to a part of the plate.
+   * `box` limits it to a part of the plate, and `old` is the gray of the oldest ice.
    */
-  draw(plate, { scale, center = [0, 0], now = 1e30, latest = 1, haze = 0, relief = 0, hot = 0,
-                colors = ICE, air = [38, 52, 70], box = [0, 0, plate.width, plate.height] }) {
+  draw(plate, { scale, center = [0, 0], now = 1e30, latest = 1, haze = 0, relief = 0, old = ICE.old, box = [0, 0, plate.width, plate.height] }) {
     const { gl, canvas, program, uniforms } = shared ??= start();
     const s = plate.sharpness;
     const [x, y, width, height] = box.map(n => Math.round(n * s));
@@ -154,12 +152,8 @@ export class HexGrid {
     });
     gl.uniform2f(uniforms.screen, width, height);
     gl.uniform2f(uniforms.center, ...center);
-    for (const [name, value] of Object.entries({ scale: scale * s, now, latest: Math.max(latest, 1e-9), haze, relief, hot })) {
-      gl.uniform1f(uniforms[name], value);
-    }
-    for (const [name, value] of Object.entries({ old: colors.old, young: colors.new, air })) {
-      gl.uniform3f(uniforms[name], ...value.map(c => c / 255));
-    }
+    const numbers = { scale: scale * s, now, latest: Math.max(latest, 1e-9), haze, relief, old: old / 255, young: ICE.new / 255, air: AIR / 255 };
+    for (const [name, value] of Object.entries(numbers)) gl.uniform1f(uniforms[name], value);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     plate.pen.save();
     plate.pen.setTransform(1, 0, 0, 1, 0, 0);
@@ -173,6 +167,5 @@ export class HexGrid {
   }
 }
 
-/** The cell (q, r), and not rounded, at a point given in cells from the middle. */
-export const cellAt = (x, y) => [x - y / 3 ** 0.5, y * 2 / 3 ** 0.5];
+/** Where cell (q, r) is, in cells from the middle. */
 export const placeOf = (q, r) => [q + r / 2, r * 3 ** 0.5 / 2];

@@ -1,12 +1,14 @@
-// A square of weather to pick from: colder to the right, moister upward. It shows what grows in the
-// real sky, so that you can compare.
+// Two sliders for temperature and supersaturation, and a small Nakaya diagram that sets both.
 
-import { Plate, percent } from './lab.js';
+import { make, percent } from './lab.js';
+import { Chart } from './chart.js';
 
-export const COLDEST = 32, DRIEST = 0.005, MOISTEST = 0.32;
-
-// What Nakaya and those after him found, by temperature.
-const SKY = [[0, 3.5, 'plates'], [3.5, 9.5, 'columns'], [9.5, 22, 'plates and stars'], [22, COLDEST, 'columns']];
+const COLDEST = 32, DRIEST = 0.005, MOISTEST = 0.32;
+const HABITS = [
+  { x: 1.75, y: 0.17, text: 'plates', upright: true }, { x: 6.5, y: 0.0077, text: 'columns' },
+  { x: 15.75, y: 0.0077, text: 'plates' }, { x: 27, y: 0.0077, text: 'columns' },
+];
+const BORDERS = [3.5, 9.5, 22];
 
 /** The supersaturation inside a cloud, where droplets of water keep the air as moist as they can. */
 export const cloud = cold => {
@@ -17,28 +19,22 @@ export const cloud = cold => {
 export class Weather {
   constructor(panel, { cold, sigma, change }) {
     Object.assign(this, { cold, sigma, path: [] });
-    const canvas = document.createElement('canvas');
-    canvas.className = 'weather';
-    canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', 'A chart of temperature and moisture. The sliders below set the same two numbers.');
-    panel.element.append(canvas);
-    const settle = () => { this.draw(); change?.(this.cold, this.sigma) };
+    const settle = () => { this.draw(); change(this.cold, this.sigma) };
     this.sliders = [
       panel.slider({ label: 'Temperature', min: 1, max: COLDEST, step: 0.5, value: cold, show: c => `−${c} °C`, change: c => { this.cold = c; settle() } }),
-      panel.slider({ label: 'Supersaturation', note: 'σ', min: DRIEST, max: MOISTEST, log: true, value: sigma, show: s => percent(s), change: s => { this.sigma = s; settle() } }),
+      panel.slider({ label: 'Supersaturation <var>σ</var><sub>∞</sub>', min: DRIEST, max: MOISTEST, log: true, value: sigma, show: s => percent(s), change: s => { this.sigma = s; settle() } }),
     ];
-    this.plate = new Plate(canvas);
-    new ResizeObserver(() => requestAnimationFrame(() => this.draw())).observe(canvas);
-    let held = false;
-    const pick = event => {
-      const [x, y] = this.plate.point(event);
-      const part = v => Math.min(1, Math.max(0, v));
-      this.set(Math.max(1, part(x / this.plate.width) * COLDEST), DRIEST * (MOISTEST / DRIEST) ** (1 - part(y / this.plate.height)));
-      settle();
-    };
-    canvas.addEventListener('pointerdown', event => { held = true; canvas.setPointerCapture(event.pointerId); pick(event) });
-    canvas.addEventListener('pointermove', event => held && pick(event));
-    for (const end of ['pointerup', 'pointercancel']) canvas.addEventListener(end, () => held = false);
+    const element = make('div');
+    panel.element.append(element);
+    this.chart = new Chart(element, {
+      title: 'The Nakaya diagram, with a dot for the current temperature and supersaturation. The two sliders set the same numbers.',
+      x: { label: 'Temperature (°C)', min: 0, max: COLDEST, ticks: [0, 10, 20, 30], show: c => c ? `−${c}` : '0' },
+      y: { label: 'Supersaturation', min: DRIEST, max: MOISTEST, log: true, ticks: [0.01, 0.1], show: s => percent(s) },
+      height: 200,
+      notes: HABITS,
+      pick: (cold, sigma) => { this.set(Math.max(1, cold), sigma); settle() },
+    });
+    this.draw();
   }
 
   set(cold, sigma) {
@@ -52,34 +48,13 @@ export class Weather {
   forget() { this.path = [] }
 
   draw() {
-    const { plate } = this;
-    const pen = plate.clean('#0b121b');
-    const x = cold => cold / COLDEST * plate.width;
-    const y = sigma => (1 - Math.log(sigma / DRIEST) / Math.log(MOISTEST / DRIEST)) * plate.height;
-    pen.font = '12px system-ui, sans-serif';
-    pen.textAlign = 'center';
-    SKY.forEach(([from, to, name], i) => {
-      pen.fillStyle = i % 2 ? '#101a26' : '#18273a';
-      pen.fillRect(x(from), 0, x(to) - x(from), plate.height);
-      pen.fillStyle = '#86a0b8';
-      pen.fillText(name, x((from + to) / 2), plate.height - 8);
-    });
-    pen.strokeStyle = '#5d7993';
-    pen.setLineDash([4, 4]);
-    pen.beginPath();
-    for (let c = 1.5; c <= COLDEST; c += 0.5) pen.lineTo(x(c), y(cloud(c)));
-    pen.stroke();
-    pen.setLineDash([]);
-    pen.textAlign = 'right';
-    pen.fillText('inside a cloud', x(8.5), y(cloud(8.5)) - 6);
-    pen.strokeStyle = 'rgb(255 160 92 / .7)';
-    pen.lineWidth = 1.5;
-    pen.beginPath();
-    for (const [cold, sigma] of this.path) pen.lineTo(x(cold), y(sigma));
-    pen.stroke();
-    pen.fillStyle = '#ffa05c';
-    pen.beginPath();
-    pen.arc(x(this.cold), y(this.sigma), 6, 0, 7);
-    pen.fill();
+    const { chart, path } = this;
+    chart.lines = [
+      ...BORDERS.map(x => ({ style: 0, points: [[x, DRIEST], [x, MOISTEST]] })),
+      { style: 2, at: cloud },
+      { style: 1, points: [...path, [this.cold, this.sigma]] },
+    ];
+    chart.dots = [{ x: this.cold, y: this.sigma, style: 1 }];
+    chart.draw();
   }
 }

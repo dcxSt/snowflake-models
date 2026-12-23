@@ -1,8 +1,6 @@
 // A slice through a round crystal: a handle on the Rust model, and how to draw it.
 
-import { ICE } from '../lab.js';
-
-const DRY = [7, 11, 17], MOIST = [70, 98, 130];
+import { AIR, ICE } from '../lab.js';
 
 export class Crystal {
   constructor(model, { cold, sigma, narrow = true, cells = 64, dx = 0.3 }) {
@@ -47,10 +45,8 @@ export class Crystal {
         for (const px of [n + r, n - 1 - r]) {
           for (const py of [n + z, n - 1 - z]) {
             const k = 4 * (py * size + px);
-            for (let c = 0; c < 3; c++) {
-              this.ice.data[k + c] = ICE.old[c] + (ICE.new[c] - ICE.old[c]) * age;
-              this.vapor.data[k + c] = DRY[c] + (MOIST[c] - DRY[c]) * wet;
-            }
+            this.ice.data.fill(ICE.old + (ICE.new - ICE.old) * age, k, k + 3);
+            this.vapor.data.fill(AIR * wet, k, k + 3);
             this.ice.data[k + 3] = t >= 0 ? 255 : 0;
             this.vapor.data[k + 3] = 255;
           }
@@ -80,3 +76,15 @@ export const shape = (radius, height) => {
   const ratio = height / radius;
   return ratio < 0.35 ? 'a thin plate' : ratio < 0.75 ? 'a thick plate' : ratio < 1.15 ? 'a block' : ratio < 2.5 ? 'a column' : 'a needle';
 };
+
+/** A cross section for a row of small plates. It stops when it is `size` cells from the middle. */
+export function panel(model, { cold, sigma, narrow = true, size = 36, dx = 0.3, ...rest }) {
+  let crystal;
+  return {
+    start() { crystal?.discard(); crystal = new Crystal(model, { cold, sigma, narrow, dx, cells: Math.round(1.5 * size) }) },
+    grow() { crystal.step(); return Math.max(crystal.radius, crystal.height) < size },
+    progress: () => Math.max(crystal.radius, crystal.height) / size,
+    draw(plate) { crystal.draw(plate.pen, [0, 0, plate.width, plate.height], { reach: 1.2 * size }) },
+    ...rest,
+  };
+}

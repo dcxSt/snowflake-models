@@ -1,44 +1,59 @@
-<h2>A random walk grows a crystal</h2>
-<p>Release a molecule somewhere far off. It wanders without any plan until it bumps into the ice, and
-it freezes where it hits. Then release the next one.</p>
-<button data-try="one">Follow one molecule at a time</button>
-<p>The circles are a shortcut. If the nearest ice is a distance <i>d</i> away, a wanderer must cross
-the circle of radius <i>d</i> before it can touch anything, and by symmetry it is equally likely to
-cross it anywhere. So it can jump straight to a random point on the circle.</p>
-<button data-try="many">Now a few thousand a second</button>
-<p>Thomas Witten and Leonard Sander came up with this in 1981 to explain wispy smoke. It turned out to
-be wrong about smoke and right about metal deposits, colonies of bacteria, and air pushed into oil.
-It also looks a good deal like lightning.</p>
+<p>Release a particle far from the crystal, let it walk at random until it touches the ice, and freeze it there. Then
+release the next one. Thomas Witten and Leonard Sander (<a href="https://doi.org/10.1103/PhysRevLett.47.1400">1981</a>)
+proposed this to explain how smoke particles clump together. It turned out that smoke forms in another way, but metal
+deposits, bacterial colonies and air injected into oil do grow like this.</p>
 
-<h2>Why it looks like lightning</h2>
-<p>The chance of finding a wanderer at any given spot settles down to the same equation as the vapor
-around a snowflake. It is also the equation for the voltage around a charged piece of metal, and the
-crystal acts like a lightning rod. Most molecules hit the tips, and hardly any find their way down
-between the branches.</p>
-<button data-try="tips">Light up the latest arrivals</button>
-<p>So a tip that gets ahead stays ahead. That is the runaway that gives snowflakes their arms, too.</p>
+<figure class="main">
+<canvas class="square" id="plate" role="img" aria-label="A cluster of thin, crooked branches growing outward in all directions."></canvas>
+<p class="said" id="said"></p>
+<figcaption><b>Figure 1.</b> A cluster on a hexagonal grid. A walker that touches the ice sticks with probability
+<var>s</var>, and a cell freezes once <var>m</var> walkers have stuck there.</figcaption>
+<div class="controls" id="panel"></div>
+</figure>
 
-<h2>Thinner as it grows</h2>
-<p>Make a solid disc ten times wider and it has 100 times as many cells. These crystals get only
-about 51 times as many, because the count grows like the radius to the power 1.71. Every time one
-gets ten times wider, its average density halves.</p>
+<h2>Random walks and diffusion</h2>
+<p>The probability <var>p</var> of finding a walker at a given place settles to a solution of</p>
+<div class="equation"><math displaystyle="true"><msup><mo>∇</mo><mn>2</mn></msup><mi>p</mi><mo>=</mo><mn>0</mn><mspace width="1.2em"/></math><math displaystyle="true"><mtext>with</mtext><mspace width=".8em"/><mi>p</mi><mo>=</mo><mn>0</mn><mspace width=".6em"/><mtext>on the crystal.</mtext></math></div>
+<p>This is the <a href="../">equation for the vapor</a> around a snow crystal on which every molecule sticks. It is also
+the equation for the potential around a charged conductor, and like the field of a conductor the flux of walkers is
+strongest at the tips. Hardly any walkers find their way between the branches. In a cluster of 100,000 particles, one of
+the last 10,000 got more than three quarters of the way to the center.</p>
+<p>The program does not follow every step. If the nearest ice is at a distance <var>d</var>, the walker has to cross the
+circle of radius <var>d</var> around it before it can touch anything, and it is equally likely to cross it at any point.
+So it jumps straight to a random point on that circle. These are the circles that appear in Figure 1 if you follow single
+walkers.</p>
+
+<h2>Fractal dimension</h2>
+<figure class="margin">
 <div id="slope"></div>
-<p class="note">Point at the chart to read off the numbers. One small crystal is a noisy measurement:
-nine in ten give a slope between 1.66 and 1.96. Bigger ones come closer to 1.71.</p>
-<p>Nobody has derived that 1.71. A friend of Sander’s heard about it and went home to solve it
-exactly over the weekend. “He could not do it,” Sander wrote in 2000, “and no one has succeeded since
-then.”</p>
+<figcaption><b>Figure 2.</b> Number of frozen cells against the radius of the cluster in Figure 1, compared with a solid
+disc.</figcaption>
+</figure>
+<p>The number of particles grows with the radius of the cluster as <var>R</var><sup>1.71</sup> in two dimensions and as
+<var>R</var><sup>2.49</sup> in three. A flat cluster that is ten times wider has only about 51 times as many particles,
+so its mean density has dropped by half. A single cluster as small as the one in Figure 1 gives a rough value for the
+exponent. Out of 100 clusters of that size, 90 gave a slope between 1.66 and 1.96.</p>
+<p>Nobody has derived the number 1.71. Sander (<a href="https://doi.org/10.1080/001075100409698">2000</a>) tells of a
+friend who heard about the problem and went home to solve it over a weekend: “He could not do it, and no one has succeeded
+since then.”</p>
 
-<h2>Two things ice has</h2>
-<p><b>Slow facets.</b> Here everything sticks at first touch, so nothing ever grows flat. Let
-molecules bounce off, and they get to explore the gaps before they settle.</p>
-<button data-try="slippery">Let 98 out of 100 bounce off</button>
-<p>You get a compact lump. Keep going and it would branch in the end, at a size of roughly
-1/<i>s</i> cells. The <a href="../spherical-automaton/">ball of ice</a> tells the same story in real
-units.</p>
-<p><b>A sense of direction.</b> Nothing tells a tip which way to go, so chance keeps splitting it. The
-six directions of this grid are a hint, but one stray molecule at a time drowns it out. So make each
-cell wait until it has been hit 60 times.</p>
-<button data-try="quiet">Wait for 60 hits</button>
-<p>With the noise averaged away, the hint is enough, and six main arms start to show. A real
-snowflake has an enormous supply of molecules to average over.</p>
+<h2>Facets and symmetry</h2>
+<p>The clusters have no facets and no symmetry. There are no facets because every particle stays where it first touches.
+If only one contact in fifty is successful (<var>s</var> = 0.02), the walkers have time to find the gaps, and the cluster
+fills in up to a size of about 1/<var>s</var> cells. The probability <var>s</var> does the same job here as the attachment
+coefficient <var>α</var> does for ice, and the exact version of this crossover is in the section on the
+<a href="../spherical-automaton/">sphere</a>.</p>
+<p>There is no symmetry because of the noise. The grid does favor its six directions a little, but single particles
+arrive too irregularly for the tips to follow them. If a cell has to be hit 60 times before it freezes, most of the noise
+averages out and six main branches appear. A growing snow crystal averages over a far larger number of molecules.</p>
+
+<figure class="wide">
+<div id="kinds"></div>
+<figcaption><b>Figure 3.</b> Clusters with a radius of 70 cells. The first has the settings of Figure 1, and each of the
+others changes one of them. Click on a plate to load its settings into Figure 1.</figcaption>
+</figure>
+
+<p>Xiao, Alexander and Rosenberger (<a href="https://doi.org/10.1103/PhysRevA.38.2447">1988</a>,
+<a href="https://doi.org/10.1016/0022-0248%2890%2990231-9">1990</a>) made particles more likely to stay where they touch
+more ice. Their crystals range from fully faceted to branched. Facets survive up to a critical size, which is
+proportional to the mean free path of the particles.</p>

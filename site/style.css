@@ -1,209 +1,117 @@
-/* Paper the color of snow in the shade, crystals on black velvet, and one warm color. Whatever is
-   orange can be pressed. */
+/* Set like a book of plates: a white page, black plates, and one typeface for everything.
+   The typeface is STIX Two, cut down to the characters used here (license in fonts/OFL.txt). */
+@font-face { font-family: "STIX Two Text"; src: url(fonts/text.woff2) format("woff2"); font-weight: 400 700 }
+@font-face { font-family: "STIX Two Text"; src: url(fonts/italic.woff2) format("woff2"); font-style: italic }
+@font-face { font-family: "STIX Two Math"; src: url(fonts/math.woff2) format("woff2") }
+
 :root {
   color-scheme: light dark;
-  --paper: #f1f5f8;
-  --raised: #ffffff;
-  --ink: #17222e;
-  --soft: #55677a;
-  --line: #d3dde6;
-  --warm: #b8440b;
-  --warm-soft: #fbe9df;
-  --velvet: #070b11;
-  --text: Charter, "Bitstream Charter", "Sitka Text", Cambria, "Noto Serif", serif;
-  --tool: system-ui, sans-serif;
-  --code: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --paper: #fff; --ink: #141414; --rule: #b4b4b4; --link: #0b4ba8; --accent: #666;
+  --column: 36rem; --margin: 17.5rem; --gap: 2.25rem;
+  font: 112.5%/1.5 "STIX Two Text", "STIX Two Math", "Times New Roman", serif;
+  -webkit-text-size-adjust: 100%;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #10171f;
-    --raised: #18222d;
-    --ink: #dbe5ee;
-    --soft: #93a6b8;
-    --line: #293745;
-    --warm: #ffa05c;
-    --warm-soft: #33231a;
-  }
+  :root { --paper: #1b1b1b; --ink: #dadada; --rule: #5c5c5c; --link: #8fb7f2; --accent: #a8a8a8 }
 }
 
 * { box-sizing: border-box }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100% }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 1.09rem/1.6 var(--text) }
-h1, h2, h3 { line-height: 1.15; text-wrap: balance; font-weight: 600 }
-h1 { font-size: clamp(2rem, 1.4rem + 2vw, 3rem); margin: 0 0 .5rem; letter-spacing: -.01em }
-h2 { font-size: 1.45rem; margin: 2.6rem 0 .6rem }
-p, ul, ol { margin: 0 0 1rem }
-li { margin-bottom: .4rem }
-a { color: var(--warm); text-underline-offset: .15em; text-decoration-thickness: .06em }
-code { font-family: var(--code); font-size: .86em }
-canvas { display: block; width: 100% }
-:focus-visible { outline: 2px solid var(--warm); outline-offset: 2px }
+body { margin: 0 auto; padding: .9rem 1.5rem 3rem; max-width: calc(var(--column) + var(--gap) + var(--margin) + 3rem); background: var(--paper); color: var(--ink) }
+h1 { font-size: 1.75rem; line-height: 1.2; margin: 2.2rem 0 .8rem }
+h2 { font-size: 1.2rem; line-height: 1.3; margin: 2.3rem 0 .5rem }
+p, table { margin: 0 0 .8rem }
+main > :is(p, h1, h2, table, math) { max-width: var(--column) }
+main > p { hyphens: auto }
+a { color: var(--link); text-decoration-thickness: from-font; text-underline-offset: .12em }
+canvas { display: block; width: 100%; background: #000 }
+var { font-style: italic }
+sub, sup { line-height: 0; font-size: .72em }
 [hidden] { display: none !important }
+math { font-family: "STIX Two Math", "Cambria Math", math }
+math[display=block], .equation { margin: .2rem 0 1rem 2rem; width: fit-content; font-size: 1.05rem }
+.equation { display: flex; flex-wrap: wrap; align-items: baseline; row-gap: .4rem }
 
-/* The strip at the top */
-.top {
-  display: flex; align-items: baseline; gap: 1.5rem;
-  padding: .8rem clamp(1rem, 3vw, 2.5rem);
-  border-bottom: 1px solid var(--line);
-  font: 500 .92rem/1.4 var(--tool);
-}
-.top nav { display: flex; gap: 1.1rem; overflow-x: auto; scrollbar-width: none; flex: 1; padding: .2rem 0 }
-.top a { color: var(--soft); text-decoration: none; white-space: nowrap }
-.top a:hover { color: var(--warm) }
-.top .brand { color: var(--ink); font-weight: 650 }
-.top [aria-current] { color: var(--ink); box-shadow: 0 2px var(--warm) }
+header { display: flex; flex-wrap: wrap; gap: 0 1.1rem; font-size: .83rem }
+header nav { display: contents }
+header a:not(:hover) { text-decoration: none }
+header [aria-current] { color: inherit; font-weight: 600 }
+header > :first-child { margin-right: auto }
 
-/* A model's page: the plate stays put while the text goes by */
-.model {
-  display: grid;
-  grid-template: "bench title" auto "bench text" 1fr / minmax(0, 1.12fr) minmax(0, 1fr);
-  column-gap: clamp(2rem, 4vw, 4.5rem);
-  max-width: 88rem; margin: 0 auto; padding: 2rem clamp(1rem, 3vw, 2.5rem) 4rem;
-}
-.title { grid-area: title; max-width: 38rem }
-.hook { font-size: 1.22rem; line-height: 1.45; color: var(--soft); text-wrap: pretty }
-article { grid-area: text; max-width: 38rem }
-article > :first-child { margin-top: 1rem }
-.bench { grid-area: bench; position: sticky; top: 1.2rem; align-self: start; --side: min(100%, max(20rem, 100svh - 21rem)) }
-.bench:has(.weather) { --side: min(100%, max(20rem, 100svh - 27.5rem)) }
-.plate { position: relative; background: var(--velvet); border-radius: 3px; overflow: hidden; width: var(--side); margin: 0 auto }
-.plate canvas { aspect-ratio: 1; touch-action: pan-y; cursor: crosshair }
-.plate .turns { cursor: grab }
-.plate .turns:active { cursor: grabbing }
-.sorry { position: absolute; inset: auto 0 0; margin: 0; padding: 1rem; color: #ffd9c2; font: 1rem/1.4 var(--tool) }
+/* Figures. The wide ones run across the margin, and small charts sit in it. */
+figure { margin: 1.6rem 0; max-width: var(--column); clear: right }
+figure.wide, figure.main { max-width: none }
+figcaption, .controls, .said, .plates p { font-size: .83rem; line-height: 1.4 }
+figcaption { margin-top: .5rem; max-width: var(--column) }
+figcaption b { font-weight: 600 }
+figure.margin { float: right; clear: right; width: var(--margin); margin: .3rem 0 1rem }
+.main { display: grid; grid-template: "plate caption" auto "plate controls" 1fr "said said" auto / minmax(0, var(--column)) minmax(0, var(--margin)); column-gap: var(--gap) }
+.main > canvas { grid-area: plate }
+.main > figcaption { grid-area: caption; margin: -.2rem 0 1.1rem }
+.main > .controls { grid-area: controls }
+.main > .said { grid-area: said }
+.square { aspect-ratio: 1; touch-action: pan-y }
+.turns { cursor: grab }
+.turns:active { cursor: grabbing }
+.said { margin: .5rem 0 0; font-variant-numeric: tabular-nums; min-height: 1.4em }
 
-.captions { display: flex; flex-wrap: wrap; gap: .3rem 1.8rem; width: var(--side); margin: .7rem auto .3rem; font: .95rem/1.3 var(--tool) }
-.captions dt { font-size: .8rem; color: var(--soft) }
-.captions dd { margin: 0; font-variant-numeric: tabular-nums }
+.plates { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: .7rem .55rem }
+.plates canvas { aspect-ratio: 1 }
+.plates p { margin: .3rem 0 0 }
+.plates button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer }
 
-/* Controls */
-.panel { width: var(--side); margin: 0 auto; font: .92rem/1.35 var(--tool) }
-.row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .6rem 0 }
-button { font: inherit; color: inherit }
-.row button, .choice button, .tabs button {
-  background: var(--raised); border: 1px solid var(--line); border-radius: 6px; padding: .38rem .8rem; cursor: pointer;
-}
-.row button:hover, .choice button:hover { border-color: var(--warm); color: var(--warm) }
-.row button:disabled { opacity: .45; cursor: default }
-.row .play { background: var(--warm); border-color: var(--warm); color: var(--paper); font-weight: 600; min-width: 6.4rem }
-.row .play:hover { color: var(--paper); filter: brightness(1.08) }
-.choice { display: inline-flex; flex-wrap: wrap }
-.choice button { border-radius: 0; margin-left: -1px }
-.choice button:first-child { border-radius: 6px 0 0 6px; margin-left: 0 }
-.choice button:last-child { border-radius: 0 6px 6px 0 }
-.choice [aria-pressed=true] { background: var(--warm-soft); color: var(--warm); border-color: var(--warm); position: relative; font-weight: 600 }
-.slider { display: grid; grid-template-columns: 12.2rem minmax(5rem, 1fr) 5.8rem; align-items: center; gap: .9rem; padding: .17rem 0 }
-.slider small { color: var(--soft); font: italic 1rem var(--text); margin-left: .35rem }
-.slider input { width: 100%; margin: 0; accent-color: var(--warm); cursor: pointer }
-.slider output { text-align: right; font-variant-numeric: tabular-nums; color: var(--soft); white-space: nowrap }
-.toggle { display: flex; align-items: center; gap: .5rem; padding: .3rem 0; cursor: pointer }
-.toggle input { accent-color: var(--warm); width: 1.05rem; height: 1.05rem; margin: 0 }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem 1.2rem }
 
-/* Buttons in the text act on the plate */
-[data-try] {
-  display: block; margin: 0 0 1.2rem; padding: .5rem .95rem .5rem .8rem; cursor: pointer; text-align: left;
-  font: 600 .98rem/1.3 var(--tool); color: var(--warm); background: var(--raised);
-  border: 1px solid var(--warm); border-radius: 6px;
-}
-[data-try]::before { content: "▸"; margin-right: .55rem }
-[data-try]:hover, [data-try].on { background: var(--warm-soft) }
-.tries { display: flex; flex-wrap: wrap; gap: 0 .7rem }
-.wide { background: var(--velvet); border-radius: 3px; cursor: pointer }
-.note { font: .9rem/1.45 var(--tool); color: var(--soft); margin-top: .6rem }
-article figure, article .chart { margin: 0 0 1.2rem }
+/* Controls look the way the browser draws them. */
+.controls { accent-color: var(--accent) }
+.controls .chart { margin-bottom: .7rem }
+canvas + .controls { margin-top: .6rem }
+button, select, input { font: inherit }
+.buttons { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .8rem }
+.slider { display: grid; grid-template-columns: 1fr auto; margin-bottom: .55rem }
+.slider input { grid-column: 1 / -1; width: 100%; margin: .1rem 0 0 }
+.slider output { font-variant-numeric: tabular-nums }
+.select { display: flex; gap: .5rem; align-items: baseline; margin-bottom: .8rem }
+.select select { flex: 1; min-width: 0 }
+.choice, .choice div { display: flex; flex-wrap: wrap; gap: 0 .9rem }
+.choice { border: 0; margin: 0 0 .55rem; padding: 0 }
+.choice legend { float: left; padding: 0 }
+.toggle, .choice label { display: flex; align-items: baseline; gap: .35rem }
+.toggle { margin-bottom: .55rem }
+.toggle input, .choice input { margin: 0 }
+button.link { padding: 0; border: 0; background: none; color: var(--link); text-decoration: underline; text-decoration-thickness: from-font; text-underline-offset: .12em; cursor: pointer }
 
-/* The code */
-.source { max-width: 88rem; margin: 0 auto; padding: 0 clamp(1rem, 3vw, 2.5rem) 3rem }
-.source > p { max-width: 44rem }
-pre { background: var(--raised); border: 1px solid var(--line); border-radius: 6px; padding: 1rem 1.2rem; margin: 0 0 1.2rem; overflow: auto; font-size: .92rem; line-height: 1.5 }
+.chart { position: relative }
+.chart svg { display: block; width: 100%; overflow: visible; touch-action: pan-y; user-select: none; -webkit-user-select: none }
+.chart text { fill: var(--ink); font-size: 14.5px }
+.chart .name { paint-order: stroke; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round }
+.chart :is(line, rect, polyline) { fill: none; stroke: var(--ink); stroke-width: 1 }
+.chart polyline { stroke-width: 1.6; stroke-linejoin: round }
+.chart .s2 { stroke-dasharray: 6 4 }
+.chart .s0 { stroke-width: .8; stroke-dasharray: 1.5 2.5 }
+.chart circle { fill: var(--ink); stroke: var(--paper); stroke-width: 1.5 }
+.chart circle.s2 { fill: var(--paper); stroke: var(--ink); stroke-dasharray: none }
+.tip { position: absolute; pointer-events: none; margin: 0; padding: .1rem .4rem; background: var(--paper); border: 1px solid var(--rule); font-size: .8rem; line-height: 1.4; white-space: nowrap }
+
+pre { margin: 0 0 1rem; overflow-x: auto; font: .72rem/1.5 ui-monospace, "Liberation Mono", Menlo, Consolas, monospace }
+code { font-family: ui-monospace, "Liberation Mono", Menlo, Consolas, monospace; font-size: .86em }
+p code { white-space: nowrap }
 pre code { font-size: inherit }
-.tabs { font: .92rem/1.35 var(--tool) }
-.tabs pre { margin-top: .7rem; max-height: 34rem }
-.shell { max-width: 44rem }
-.comment, .string { color: var(--soft) }
-.keyword { color: #7b3fb5 }
-.number { color: #0b6bbd }
-.attribute { color: var(--soft) }
-@media (prefers-color-scheme: dark) {
-  .keyword { color: #c8a2f2 }
-  .number { color: #7dbcf5 }
+.comment { font-style: italic; opacity: .7 }
+table { border-collapse: collapse; font-size: .9rem }
+th, td { text-align: left; padding: .15rem 1.2rem .15rem 0; font-weight: inherit; vertical-align: top }
+thead th { border-bottom: 1px solid; font-style: italic }
+footer { margin-top: 3rem; padding-top: .7rem; border-top: 1px solid var(--rule); font-size: .83rem }
+
+@media (max-width: 62rem) {
+  figure.margin { float: none; width: auto; margin: 1.6rem 0 }
+  .main { display: block }
+  .main > figcaption { margin: .5rem 0 1rem }
+  body { max-width: calc(var(--column) + 3rem) }
 }
-
-.onward { display: flex; justify-content: space-between; gap: 1rem; max-width: 88rem; margin: 0 auto; padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 4rem; border-top: 1px solid var(--line) }
-.onward a { text-decoration: none; font-size: 1.15rem; line-height: 1.3 }
-.onward a:last-child { text-align: right }
-.onward small { display: block; font: .85rem/1.6 var(--tool); color: var(--soft) }
-
-@media (max-width: 60rem) {
-  body { font-size: 1.05rem }
-  .model { display: block; padding-top: 1.4rem }
-  .title, article { max-width: 40rem; margin-inline: auto }
-  .bench { display: contents }
-  .plate { position: sticky; top: 0; z-index: 2; width: auto; margin: 1rem calc(-1 * clamp(1rem, 3vw, 2.5rem)) 0; border-radius: 0 }
-  .plate canvas { width: min(100vw, 48svh); margin: 0 auto }
-  .captions, .panel { width: auto; max-width: 40rem }
-  .panel { margin-bottom: 2.5rem }
-  .slider { grid-template-columns: minmax(0, 9.5rem) minmax(4rem, 1fr) 5.2rem; gap: .6rem; padding: .3rem 0 }
+@media (max-width: 40rem) {
+  :root { font-size: 106% }
+  math[display=block], .equation { margin-left: 1rem; font-size: 1rem }
+  body { padding-inline: 1rem }
+  header > :first-child { flex-basis: 100% }
+  .plates { grid-template-columns: repeat(min(2, var(--columns)), minmax(0, 1fr)) }
 }
-
-/* Charts */
-:root { --one: #1b64be; --two: #008a6e }
-@media (prefers-color-scheme: dark) { :root { --one: #338ced; --two: #00a888 } }
-.chart { position: relative; font: 13px var(--tool) }
-.chart svg { display: block; width: 100%; overflow: visible; touch-action: pan-y }
-.chart text { fill: var(--soft); font-size: 12.5px }
-.chart .name { fill: var(--ink); font-size: 13px; paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round }
-.chart .grid { stroke: var(--line) }
-.chart .cross { stroke: var(--soft); stroke-width: 1 }
-.chart .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
-.chart .line.c0 { stroke: var(--soft); stroke-width: 1.5; stroke-dasharray: 5 5 }
-.chart .line.c1 { stroke: var(--one) }
-.chart .line.c2 { stroke: var(--two) }
-.chart .dot { stroke: var(--paper); stroke-width: 2 }
-.chart .dot.c1 { fill: var(--one) }
-.chart .dot.c2 { fill: var(--two) }
-.tip { position: absolute; pointer-events: none; background: var(--raised); border: 1px solid var(--line); border-radius: 6px; padding: .4rem .6rem; color: var(--soft); white-space: nowrap; z-index: 1 }
-.tip b { color: var(--ink) }
-.tip i { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: .4rem }
-.tip .c0 { background: var(--soft) }
-.tip .c1 { background: var(--one) }
-.tip .c2 { background: var(--two) }
-math[display=block] { margin: 1.2rem 0; font-size: min(1.12em, 5.3vw) }
-.weather { height: 7.5rem; border-radius: 3px; margin: .6rem 0 .5rem; cursor: crosshair; touch-action: pan-y }
-
-/* The front page */
-.hero { background: var(--velvet); color: #e3ecf4; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: clamp(1rem, 4vw, 4rem); padding: 1.5rem max(clamp(1rem, 3vw, 2.5rem), 50vw - 41rem) }
-.hero .plate { grid-area: 1 / 2; width: min(100%, max(20rem, 100svh - 7.5rem)); border-radius: 0 }
-.hero .plate canvas { cursor: default; border-radius: 0; mask-image: radial-gradient(closest-side, #000 80%, transparent) }
-.hello { grid-area: 1 / 1; max-width: 32rem }
-.hello h1 { font-size: clamp(2.5rem, 1.6rem + 3.4vw, 4.4rem); line-height: 1.04; margin-bottom: 1.2rem }
-.hello p { font-size: 1.2rem; line-height: 1.5 }
-.hello button { margin: .6rem 0 1.6rem; padding: .7rem 1.4rem; font: 600 1.05rem/1.3 var(--tool); color: #17120e; background: #ffa05c; border: 0; border-radius: 6px; cursor: pointer }
-.hello button:hover { background: #ffb27b }
-.hello .aside { font-size: 1.02rem; color: #93a6b8; max-width: 27rem }
-.part { max-width: 72rem; margin: 0 auto; padding: 0 clamp(1rem, 3vw, 2.5rem) }
-.part h2 { font-size: clamp(1.7rem, 1.4rem + 1vw, 2.2rem); margin-top: 4.5rem }
-.part > p, .part > ul, .part .shell { max-width: 42rem }
-.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 0 2.5rem; max-width: 60rem }
-.part figure { margin: 1.6rem 0 }
-.still { cursor: default }
-#sizes { aspect-ratio: 4 / 1.18 }
-figure .slider { font: .95rem/1.35 var(--tool); margin-top: .7rem; max-width: 36rem }
-.controls { font: .95rem/1.35 var(--tool) }
-#nakaya-says { min-height: 2.9em }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 2.2rem 1.6rem; max-width: 72rem; margin: 1.4rem auto 0; padding: 0 clamp(1rem, 3vw, 2.5rem) }
-.card { color: inherit; text-decoration: none }
-.card canvas { aspect-ratio: 4 / 3; background: var(--velvet); border-radius: 3px }
-.card h3 { font-size: 1.18rem; margin: .8rem 0 .25rem; color: var(--warm) }
-.card p { margin: 0; font-size: 1rem; line-height: 1.45; color: var(--soft) }
-.card:hover canvas { outline: 2px solid var(--warm); outline-offset: 2px }
-.card:hover h3 { text-decoration: underline; text-underline-offset: .15em; text-decoration-thickness: .06em }
-.home main { padding-bottom: 4rem }
-
-@media (max-width: 60rem) {
-  .hero { display: block; padding: 0 0 2rem }
-  .hero .plate { position: static; width: 100%; margin: 0 }
-  .hero .plate canvas { width: min(100vw, 62svh); margin: 0 auto }
-  .hello { padding: 0 clamp(1rem, 3vw, 2.5rem); max-width: 40rem }
-}
-@media (max-width: 35rem) { #sizes { aspect-ratio: 1 / 1.1 } }

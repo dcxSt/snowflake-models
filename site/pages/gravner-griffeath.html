@@ -1,77 +1,76 @@
-<h2>Four steps, over and over</h2>
-<p>Janko Gravner and David Griffeath are mathematicians, and they named these crystals <em>snowfakes</em>.
-Space is a stack of hexagonal grids. A cell that touches the ice can hold two kinds of water: vapor,
-and a half-frozen film. At every tick:</p>
-<ol>
-  <li><b>Diffuse.</b> Vapor evens out with the neighbors, first within a layer and then between
-  layers.</li>
-  <li><b>Freeze.</b> Next to the ice, most of the vapor joins the film.</li>
-  <li><b>Attach.</b> A cell whose film has reached a threshold, β, turns to ice for good.</li>
-  <li><b>Melt.</b> A small share of the film, μ, goes back to vapor.</li>
-</ol>
-<button data-try="plate">Grow their standard crystal</button>
-<p>Drag the plate to turn the crystal. Dark ice froze first. Only one part in 24 is computed, and the
-rest are copies: the arms are all alike, each arm is its own mirror image, and so are top and
-bottom.</p>
-<p>β does the work of sticking. Here a cell sitting on a flat face needs 2.5 units of water, one
-against a side needs 2, and one tucked into a corner needs only 1. So hollows fill in quickly, and flat
-places stay flat.</p>
+<p>Janko Gravner and David Griffeath, both mathematicians, call the crystals of this model <i>snowfakes</i>
+(<a href="https://doi.org/10.1103/PhysRevE.79.011601">2009</a>,
+<a href="https://arxiv.org/abs/0711.4020">preprint</a>). Space is a stack of hexagonal grids. Next to the ice a cell can
+hold water in two forms, as vapor and as a film that is not frozen yet. With suitable parameters the crystals have ridges,
+hollow ends and double plates like real ones.</p>
 
-<h2>From fern to bare star</h2>
-<p>These four differ in one number, the density of the vapor.</p>
-<div class="tries">
-  <button data-try="fern">0.105: a fern</button>
-  <button data-try="star">0.1: a winter star</button>
-  <button data-try="bare">0.09: a bare star</button>
-  <button data-try="tips">0.082: broad tips</button>
-</div>
-<p>The last one has just 22% less vapor than the first.</p>
+<figure class="main">
+<canvas class="square turns" id="plate" role="img" aria-label="A six-armed crystal in three dimensions. Drag it to turn it around."></canvas>
+<p class="said" id="said"></p>
+<figcaption><b>Figure 1.</b> A crystal grown from a flat seed of 19 cells. Drag it to turn it. Ice that froze later is
+lighter.</figcaption>
+<div class="controls" id="panel"></div>
+</figure>
 
-<h2>Why melt a growing crystal?</h2>
-<p>Because otherwise the side branches choke it.</p>
-<button data-try="solid">Grow the winter star without melting</button>
-<p>Melting works like a flat tax. A little vapor leaks off the surface everywhere. The tips reach into
-moist air and hardly notice. The gaps between the branches had very little to begin with, and there
-the growth stops. A light tax prunes the crystal, and a heavy one wears away everything
-interesting.</p>
+<h2>Rule</h2>
+<p>Let <var>d</var> be the vapor in a cell and <var>b</var> its film. Every step applies the following in order, where
+<var>d</var><sub>1</sub> to <var>d</var><sub>6</sub> is the vapor in the neighbors. Ice sends vapor back, so a frozen
+neighbor counts with the value of the cell itself.</p>
+<table>
+<tr><td>Diffusion within the layer</td><td><math><mi>d</mi><mo>←</mo><mfrac><mn>1</mn><mn>7</mn></mfrac><mrow><mo stretchy="false">(</mo><mi>d</mi><mo>+</mo><msub><mi>d</mi><mn>1</mn></msub><mo>+</mo><mo>…</mo><mo>+</mo><msub><mi>d</mi><mn>6</mn></msub><mo stretchy="false">)</mo></mrow></math></td></tr>
+<tr><td>Diffusion between layers</td><td><math><mi>d</mi><mo>←</mo><mfrac><mn>4</mn><mn>7</mn></mfrac><mi>d</mi><mo>+</mo><mfrac><mn>3</mn><mn>14</mn></mfrac><mrow><mo stretchy="false">(</mo><msub><mi>d</mi><mtext>above</mtext></msub><mo>+</mo><msub><mi>d</mi><mtext>below</mtext></msub><mo stretchy="false">)</mo></mrow></math></td></tr>
+<tr><td>Freezing</td><td><math><mi>b</mi><mo>←</mo><mi>b</mi><mo>+</mo><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>κ</mi><mo stretchy="false">)</mo></mrow><mi>d</mi><mo>,</mo><mspace width=".6em"/><mi>d</mi><mo>←</mo><mi>κ</mi><mi>d</mi></math></td></tr>
+<tr><td>Attachment</td><td>the cell turns to ice if <math><mi>b</mi><mo>≥</mo><mi>β</mi></math></td></tr>
+<tr><td>Melting</td><td><math><mi>d</mi><mo>←</mo><mi>d</mi><mo>+</mo><mi>μ</mi><mi>b</mi><mo>,</mo><mspace width=".6em"/><mi>b</mi><mo>←</mo><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>μ</mi><mo stretchy="false">)</mo></mrow><mi>b</mi></math></td></tr>
+</table>
+<p>The last three only apply to cells that touch the ice. Their parameters <var>κ</var>, <var>β</var> and <var>μ</var>
+depend on how many of the six neighbors in the layer are frozen (one, two, or at least three) and on whether there is ice
+above or below, which makes seven cases. In Figure 1 a cell on top of a flat face freezes at <var>β</var> = 2.5, one against
+a side at 2, and one with three frozen neighbors at 1. Corners therefore fill first, and the facets stay flat.</p>
 
-<h2>A thicker start</h2>
-<p>The standard crystal starts from a hexagon one cell thick. Make it three cells thick, and change
-nothing else.</p>
-<div class="tries">
-  <button data-try="thick">Start with three layers</button>
-  <button data-try="open">Cut it open</button>
-</div>
-<p>Now the top and the bottom both reach fresher air than the middle, so they race ahead as two
-separate plates. Many real snowflakes are double like this. It is easy to miss, because you usually
-see them from above.</p>
+<h2>Vapor density</h2>
+<p>The crystals in Figure 2 differ only in the density <var>ρ</var> of the vapor at the start. In dense vapor the arms are
+covered with side branches. With half as much, the crystal is a star with a plate at the end of every arm.</p>
+<figure class="wide">
+<div id="densities"></div>
+<figcaption><b>Figure 2.</b> Crystals grown to a radius of 60 cells. Click on a plate to load its settings into
+Figure 1.</figcaption>
+</figure>
 
-<h2>Snowflakes that change their minds</h2>
-<p>A crystal can start in one kind of weather and finish in another. Grow a hollow column first, then
-switch to numbers that favor plates. A plate grows on each end. The Japanese name for this shape is
-<i>tsuzumi</i>, after a drum shaped like an hourglass, and you can catch real ones on your sleeve.</p>
-<div class="tries">
-  <button data-try="drum">A column, then plates</button>
-  <button data-try="sprouts">A plate, then ferns</button>
-</div>
+<h2>Melting</h2>
+<p>Melting returns a little vapor everywhere on the surface. For the tips, which reach into moist air, the loss is small.
+Between the branches there is so little vapor that it stops the growth. Without this step the gaps fill up, and Gravner and
+Griffeath write that it then “seems impossible to avoid an excessive density of branches”.</p>
+<figure class="wide">
+<div id="melting"></div>
+<figcaption><b>Figure 3.</b> The second crystal of Figure 2 for different amounts of melting.</figcaption>
+</figure>
 
-<h2>And a few odd ones</h2>
-<div class="tries">
-  <button data-try="hollow">A hollow column</button>
-  <button data-try="butterfly">A butterflake</button>
-  <button data-try="falling">One that falls</button>
-</div>
-<p>The last one has vapor drifting past, the way air streams past a falling crystal. That gives it a
-pattern on one side and leaves the other nearly blank. Turn it over to check.</p>
+<h2>Thickness of the seed</h2>
+<p>With the parameters of Figure 1 a seed that is one cell thick becomes a single plate with ridges on the outside. If it is
+three cells thick, its top and bottom reach moister air than the layer between them. They grow into two separate plates, and
+the ridges are on the inside, where the plates face each other. Many real snowflakes are double plates like this, which is
+easy to miss from above.</p>
+<figure class="wide">
+<div id="seeds"></div>
+<figcaption><b>Figure 4.</b> Two crystals, one grown from a seed of one layer and the other from a seed of
+three.</figcaption>
+</figure>
 
-<h2>Where it parts ways with ice</h2>
-<ul>
-  <li><b>It has 23 dials.</b> Seven each for freezing, attaching and melting, plus the vapor density
-  and the wind. You can’t look up any of them for real ice, and the authors call choosing them “an
-  arduous and imprecise task”. A lifelike crystal shows what these rules can do. It doesn’t show
-  that ice follows them.</li>
-  <li><b>The vapor can’t keep up.</b> It is only about ten times thinner than the ice, where real vapor
-  is about a million times thinner. Around a real snowflake the vapor has plenty of time to settle, and
-  here it is still on its way.</li>
-</ul>
-<p>Both complaints lead to <a href="../kelly-boyer/">the next model</a>.</p>
+<h2>Other shapes</h2>
+<p>Lower thresholds on the faces than on the sides give columns, and the ends become hollow. If the parameters change while
+the crystal grows, a column can get a plate at each end. Real capped columns form when a crystal falls into air of a
+different temperature.</p>
+<figure class="wide">
+<div id="others"></div>
+<figcaption><b>Figure 5.</b> Four crystals with parameters from the paper. For the capped column they change once it is 61
+layers long.</figcaption>
+</figure>
+
+<h2>Limitations</h2>
+<p>There are 23 parameters, seven each for <var>κ</var>, <var>β</var> and <var>μ</var>, the density <var>ρ</var>, and a
+drift of the vapor that imitates falling. None of them has a measured value for ice, and the authors call the choice “an
+arduous and imprecise task”. The pictures show what the rule can do, but they are weak evidence that ice follows it.</p>
+<p>The vapor is only about ten times less dense than the ice. In air the ratio is about a million, and the vapor has
+settled long before the crystal changes. Here a crystal grows to a radius of 350 cells in 70,000 steps, while the vapor
+spreads about 300 cells.</p>

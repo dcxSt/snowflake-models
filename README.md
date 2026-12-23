@@ -5,7 +5,7 @@ Nine computer models of how snowflakes grow, working up from toy rules to real p
 **[Grow them all in your browser](https://dcxst.github.io/snowflake-models/)**, take them apart, and
 see what each one gets wrong.
 
-<a href="https://dcxst.github.io/snowflake-models/"><img src="assets/nine.jpg" width="830" alt="Nine simulated crystals, numbered. 1 is a six-armed fern, 2 a hexagon with a lacy pattern of holes, 3 a sprawling random cluster, 4 two balls of ice, 5 a butterfly-shaped cross section, 6 a thick star with ragged arms, 7 a column between two petaled plates, 8 a hexagon beginning to grow arms, and 9 a star with faceted arms."></a>
+<a href="https://dcxst.github.io/snowflake-models/"><img src="assets/nine.jpg" width="830" alt="Nine simulated crystals, numbered. 1 is a six-armed fern, 2 a hexagon with a fine pattern of holes and a bud on each corner, 3 a sprawling random cluster, 4 two balls of ice with growth rings, 5 a butterfly-shaped cross section, 6 a thick star with ragged arms, 7 a column between two petaled plates, 8 a hexagon beginning to grow arms, and 9 a star with faceted arms."></a>
 
 *One crystal from each of [the models](#the-models). Light ice froze last.*
 

@@ -46,13 +46,12 @@ on narrow facets, and let it loose on every kind of weather:
 
 <img src="img/nakaya.png" width="830" alt="A chart of 84 small crystals by temperature and supersaturation. From warm to cold they are plates, columns, plates and columns. Moister air makes them hollow or splits them. A strip at the bottom shows plates, columns, plates and columns in the lab, at nearly the same temperatures.">
 
-*Each crystal is seen from the side and is 24 µm across. Blue ones are wider than they are tall,
-green ones are taller, and lighter ice froze later. The dashed line is how moist it gets inside a
-cloud.*
+*Each crystal is cut through the middle, seen from the side, and is 24 µm across. Lighter ice froze
+later. The dashed line is how moist it gets inside a cloud.*
 
 Plates, columns, plates, columns, in the right order and at nearly the right temperatures. The
 formulas for wide facets give plates down to about −8 °C and columns below that. The
-[front page of the website](https://dcxst.github.io/snowflake-models/#puzzle) grows both charts
+[front page of the website](https://dcxst.github.io/snowflake-models/#nakaya) grows both charts
 while you watch.
 
 It isn't a proof. The dips in the barriers were first put where they would reproduce the diagram,

@@ -1,4 +1,4 @@
-// The parts every page shares: loading a model, the plate it is drawn on, and the controls.
+// What every page shares: loading a model, the plates it is drawn on, and the controls.
 
 const root = new URL('..', import.meta.url);
 const loaded = {};
@@ -6,7 +6,7 @@ const loaded = {};
 /** Load one of the Rust models. Its functions come back along with views of its memory. */
 export function load(name) {
   return loaded[name] ??= (async () => {
-    const file = await fetch(new URL(`wasm/${name}.wasm`, root));
+    const [file] = await Promise.all([fetch(new URL(`wasm/${name}.wasm`, root)), lettering]);
     const { instance } = await WebAssembly.instantiate(await file.arrayBuffer());
     const { memory, ...functions } = instance.exports;
     // The memory can move when it grows, so take a fresh view every time.
@@ -15,18 +15,28 @@ export function load(name) {
   })();
 }
 
+/** The typeface of the page, for lettering on a canvas. */
+export const font = (size, style = '') => `${style} ${size}px "STIX Two Text", "Times New Roman", serif`;
+const lettering = Promise.all(['', 'italic'].map(style => document.fonts.load(font(16, style)))).catch(() => {});
+
 export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** A canvas that stays as sharp as the screen, and knows whether anyone is looking at it. */
-export class Plate {
+/** A part of the page that knows whether it is in view. */
+export class Spot {
+  constructor(element) {
+    this.visible = false;
+    new IntersectionObserver(entries => { this.visible = entries.at(-1).isIntersecting }, { rootMargin: '60px' }).observe(element);
+  }
+}
+
+/** A canvas that stays as sharp as the screen. */
+export class Plate extends Spot {
   constructor(canvas) {
+    super(canvas);
     this.canvas = canvas;
     this.pen = canvas.getContext('2d');
-    this.visible = false;
     this.resize();
     new ResizeObserver(() => this.resize()).observe(canvas);
-    new IntersectionObserver(([entry]) => this.visible = entry.isIntersecting, { rootMargin: '80px' })
-      .observe(canvas);
   }
 
   resize() {
@@ -39,11 +49,11 @@ export class Plate {
   }
 
   /** Clear it, and return a pen that draws in CSS pixels. */
-  clean(color = '#070b11') {
+  clean() {
     const { pen, canvas, sharpness } = this;
     pen.setTransform(1, 0, 0, 1, 0, 0);
     pen.globalAlpha = 1;
-    pen.fillStyle = color;
+    pen.fillStyle = '#000';
     pen.fillRect(0, 0, canvas.width, canvas.height);
     pen.setTransform(sharpness, 0, 0, sharpness, 0, 0);
     return pen;
@@ -51,6 +61,7 @@ export class Plate {
 
   get width() { return this.canvas.width / this.sharpness }
   get height() { return this.canvas.height / this.sharpness }
+  get side() { return Math.min(this.width, this.height) }
 
   /** Where a pointer event happened, in CSS pixels from the corner of the plate. */
   point(event) {
@@ -59,45 +70,119 @@ export class Plate {
   }
 }
 
+// Crystals get this many milliseconds of every frame, shared by all the figures in view.
+const BUDGET = 10;
+const films = [];
+
+requestAnimationFrame(function frame(now) {
+  requestAnimationFrame(frame);
+  if (document.hidden) return;
+  const seen = films.filter(film => film.plates.some(plate => plate.visible));
+  const busy = seen.filter(film => film.playing && !film.done);
+  const attempt = (film, act) => {
+    try { act() } catch (error) { films.splice(films.indexOf(film), 1); reportError(error) } // the others go on
+  };
+  for (const film of busy) attempt(film, () => film.advance(now, BUDGET / busy.length));
+  for (const film of seen) attempt(film, () => film.show(now));
+});
+
 /**
- * Keep a model growing for as long as its plate is on screen. `grow` takes one step and returns
- * false once there is nothing left to do. `pace` is how many steps to take per second. A `quiet`
- * film shows only how it ends.
+ * Grows a crystal for as long as its plate is in view. `grow` takes one step and returns false once
+ * the crystal is finished. `pace` is the number of steps per second. A `quiet` film shows only the
+ * finished crystal, for readers who prefer less motion.
  */
 export class Film {
-  constructor(plate, { grow, draw, pace = () => Infinity, budget = 9, quiet = false }) {
-    Object.assign(this, { plate, grow, draw, pace, budget, quiet, playing: !calm || quiet, done: false, due: 0, last: 0 });
-    this.changed = true;
-    requestAnimationFrame(now => this.frame(now));
+  constructor(plate, { grow, draw, pace = () => Infinity }) {
+    Object.assign(this, { plates: [plate], grow, draw, pace, playing: true, done: false, changed: true, quiet: calm, due: 0, last: 0 });
+    films.push(this);
   }
 
-  frame(now) {
-    requestAnimationFrame(now => this.frame(now));
-    const elapsed = Math.min(0.1, (now - this.last) / 1000);
+  advance(now, budget) {
+    const elapsed = Math.min(0.1, (now - this.last) / 1000), end = performance.now() + budget;
     this.last = now;
-    if (!this.plate.visible || document.hidden) return;
-    if (this.playing && !this.done) {
-      const pace = this.quiet ? Infinity : this.pace();
-      this.due = pace === Infinity ? Infinity : Math.min(this.due + elapsed * pace, Math.max(1, pace));
-      const end = performance.now() + this.budget;
-      while (this.due >= 1 && performance.now() < end) {
-        this.due -= 1;
-        this.changed = true;
-        if (this.grow() === false) { this.finish(); break }
-      }
-      if (pace !== Infinity) this.due = Math.min(this.due, 2 + pace / 20); // don't try to catch up
+    const pace = this.quiet ? Infinity : this.pace();
+    this.due = pace === Infinity ? Infinity : Math.min(this.due + elapsed * pace, Math.max(1, pace));
+    while (this.due >= 1 && performance.now() < end) {
+      this.due -= 1;
+      this.changed = true;
+      if (this.grow() === false) { this.finish(); break }
     }
-    if ((this.changed || this.plate.stale) && (this.done || !this.quiet)) {
-      this.changed = this.plate.stale = false;
-      this.draw(now);
-    }
+    if (pace !== Infinity) this.due = Math.min(this.due, 2 + pace / 20); // don't try to catch up
   }
 
-  finish() { this.done = true; this.onchange?.() }
+  show(now) {
+    const [plate] = this.plates;
+    if (!(this.changed || plate.stale) || (this.quiet && !this.done)) return;
+    this.changed = plate.stale = false;
+    this.draw(now);
+  }
+
+  finish() { this.done = true; this.quiet = false; this.onchange?.() }
   play(playing = true) { this.playing = playing; this.onchange?.() }
   /** Start over, with whatever `grow` will do next. */
   restart() { this.done = false; this.changed = true; this.due = 1; this.onchange?.() }
-  step() { this.play(false); if (!this.done && this.grow() === false) this.finish(); this.changed = true }
+  step() { this.play(false); this.quiet = false; if (!this.done && this.grow() === false) this.finish(); this.changed = true }
+}
+
+/**
+ * Small plates whose crystals grow side by side, all at the same rate for their final size. Each
+ * panel has a label, start(), grow() as in a film, progress() from 0 to 1, and draw(plate). Pressing
+ * a plate calls the panel's load(), if it has one. A row that takes 0 seconds shows only the end.
+ */
+export class Row extends Film {
+  constructor(element, panels, { columns = panels.length, seconds = 7 } = {}) {
+    super(null, {});
+    element.classList.add('plates');
+    element.style.setProperty('--columns', columns);
+    Object.assign(this, { panels, seconds });
+    const ready = element.querySelectorAll('canvas'); // the front page comes with its plates
+    this.plates = panels.map(({ label, load }, i) => {
+      if (ready[i]) return new Plate(ready[i]);
+      const canvas = make('canvas', { role: 'img', ariaLabel: label.replace(/<[^>]*>/g, '') });
+      const frame = load ? make('button', { type: 'button', title: 'Load into Figure 1', onclick: load }, canvas) : canvas;
+      element.append(make('div', {}, frame, make('p', { innerHTML: label })));
+      return new Plate(canvas);
+    });
+    this.again = make('button', { type: 'button', className: 'link', textContent: 'Grow again', hidden: true, onclick: () => this.restart() });
+    if (seconds) element.closest('figure').querySelector('figcaption').append(' ', this.again);
+    this.restart();
+  }
+
+  restart() {
+    this.goal = 0;
+    for (const panel of this.panels) { panel.start(); Object.assign(panel, { done: false, size: 0, changed: true }) }
+    super.restart();
+    this.again.hidden = true;
+  }
+
+  finish() { super.finish(); this.again.hidden = calm }
+
+  advance(now, budget) {
+    const elapsed = Math.min(0.1, (now - this.last) / 1000), end = performance.now() + budget;
+    this.last = now;
+    this.goal = this.quiet || !this.seconds ? 1 : this.goal + elapsed / this.seconds;
+    let behind;
+    do {
+      behind = this.panels.reduce((a, b) => !b.done && (!a || b.size < a.size) ? b : a, null);
+      if (!behind) return this.finish();
+      if (behind.size > this.goal) return;
+      behind.done = behind.grow() === false;
+      behind.size = behind.done ? 1 : behind.progress();
+      behind.changed = true;
+    } while (performance.now() < end);
+    this.goal = Math.min(this.goal, behind.size + 0.1); // don't try to catch up
+  }
+
+  show(now) {
+    if (this.quiet && !this.done) return;
+    this.panels.forEach((panel, i) => {
+      const plate = this.plates[i];
+      if (!plate.visible || !(panel.changed || plate.stale)) return;
+      plate.stale = false;
+      plate.clean();
+      panel.changed = panel.draw(plate, now) === true; // whether there is more to come
+    });
+  }
 }
 
 export const make = (tag, properties = {}, ...children) => {
@@ -106,18 +191,12 @@ export const make = (tag, properties = {}, ...children) => {
   return element;
 };
 
-/** The controls under a plate. Each method adds one and returns a handle on it. */
+/** The controls beside a plate. Each method adds one and returns a handle on it. */
 export class Panel {
   constructor(element) { this.element = element }
 
-  row(...children) {
-    const row = make('div', { className: 'row' }, ...children);
-    this.element.append(row);
-    return row;
-  }
-
   /** `log` spaces the values by ratio instead of by difference. */
-  slider({ label, min, max, value, step, log = false, show = String, note, change }) {
+  slider({ label, min, max, value, step, log = false, show = String, change }) {
     const [there, back] = log ? [Math.log10, x => 10 ** x] : [x => x, x => x];
     const input = make('input', { type: 'range', min: there(min), max: there(max), step: step ?? 'any' });
     const output = make('output');
@@ -131,77 +210,65 @@ export class Panel {
       output.textContent = show(handle.value);
       change?.(handle.value);
     });
-    const name = make('span', { className: 'name' }, label);
-    if (note) name.append(make('small', {}, note));
-    this.element.append(make('label', { className: 'slider' }, name, input, output));
+    this.element.append(make('label', { className: 'slider' }, make('span', { innerHTML: label }), output, input));
+    return handle;
+  }
+
+  /** A list to pick from. Setting the value to null shows that none of them applies. */
+  select({ label, options, value, change }) {
+    const select = make('select', {}, ...Object.entries(options).map(([key, text]) => make('option', { value: key }, text)));
+    select.addEventListener('change', () => change?.(select.value));
+    this.element.append(make('label', { className: 'select' }, make('span', {}, label), select));
+    const handle = { get value() { return select.value }, set value(key) { if (key === null) select.selectedIndex = -1; else select.value = key } };
+    handle.value = value;
     return handle;
   }
 
   /** A few options, one of which is on. */
   choice({ label, options, value, change }) {
-    const group = make('div', { className: 'choice', role: 'group' });
-    if (label) group.setAttribute('aria-label', label);
+    const name = `choice${document.querySelectorAll('.choice').length}`;
+    const inputs = Object.keys(options).map(key => make('input', { type: 'radio', name, value: key, onchange: () => change?.(key) }));
+    this.element.append(make('fieldset', { className: 'choice' }, make('legend', {}, label),
+      make('div', {}, ...Object.values(options).map((text, i) => make('label', {}, inputs[i], text)))));
     const handle = {
-      element: group,
-      get value() { return value },
-      set value(next) {
-        value = next;
-        for (const button of group.children) button.setAttribute('aria-pressed', button.value === String(value));
-      },
+      get value() { return inputs.find(input => input.checked)?.value ?? null },
+      set value(key) { for (const input of inputs) input.checked = input.value === key },
     };
-    for (const [key, text] of Object.entries(options)) {
-      group.append(make('button', { type: 'button', value: key, onclick() { handle.value = key; change?.(key) } }, text));
-    }
     handle.value = value;
-    if (label) this.row(make('span', { className: 'name' }, label), group); else this.row(group);
+    return handle;
+  }
+
+  /** Several options, any of which can be on. The ones in `always` can't be turned off. */
+  boxes({ label, options, value, always = [], change }) {
+    const inputs = options.map(text => make('input', { type: 'checkbox', value: text, disabled: always.includes(text), onchange: () => change(handle.value) }));
+    this.element.append(make('fieldset', { className: 'choice' }, make('legend', {}, label),
+      make('div', {}, ...inputs.map(input => make('label', {}, input, input.value)))));
+    const handle = {
+      get value() { return inputs.filter(input => input.checked).map(input => input.value) },
+      set value(on) { for (const input of inputs) input.checked = on.includes(input.value) },
+    };
+    handle.value = value;
     return handle;
   }
 
   toggle({ label, value = false, change }) {
     const input = make('input', { type: 'checkbox', checked: value });
     input.addEventListener('change', () => change?.(input.checked));
-    const element = make('label', { className: 'toggle' }, input, label);
-    this.element.append(element);
-    return { element, input, get value() { return input.checked }, set value(on) { input.checked = on } };
+    this.element.append(make('label', { className: 'toggle' }, input, label));
+    return { get value() { return input.checked }, set value(on) { input.checked = on } };
   }
 
-  /** Play, step and restart. */
-  transport(film, restart, { step = true, again = 'Start over' } = {}) {
-    const play = make('button', { type: 'button', className: 'play', onclick: () => film.done ? restart() : film.play(!film.playing) });
-    const once = make('button', { type: 'button', onclick: () => film.step() }, 'One step');
-    const over = make('button', { type: 'button', onclick: restart }, again);
+  /** Pause, step and restart. */
+  transport(film, restart, { step = true } = {}) {
+    const play = make('button', { type: 'button', onclick: () => film.play(!film.playing) });
+    const once = make('button', { type: 'button', onclick: () => film.step() }, 'Step');
+    const over = make('button', { type: 'button', onclick: restart }, 'Restart');
     film.onchange = () => {
-      play.textContent = film.done ? 'Grow again' : film.playing ? 'Pause' : 'Play';
-      once.disabled = film.done;
-      over.hidden = film.done;
+      play.textContent = film.playing || film.done ? 'Pause' : 'Continue';
+      play.disabled = once.disabled = film.done;
     };
     film.onchange();
-    return this.row(play, ...(step ? [once] : []), over);
-  }
-}
-
-/** The numbers in the caption under a plate. Returns a function that updates them. */
-export function captions(element, ...labels) {
-  const cells = labels.map(label => {
-    const value = make('dd', {}, '–');
-    element.append(make('div', {}, make('dt', {}, label), value));
-    return value;
-  });
-  return (...values) => values.forEach((value, i) => {
-    if (cells[i].textContent !== value) cells[i].textContent = value;
-  });
-}
-
-/** Connect the buttons in the text: <button data-try="fern"> runs tries.fern(). */
-export function connect(tries) {
-  const buttons = [...document.querySelectorAll('[data-try]')];
-  for (const button of buttons) {
-    const run = tries[button.dataset.try];
-    if (!run) { console.error(`nothing to try for "${button.dataset.try}"`); continue }
-    button.addEventListener('click', () => {
-      for (const other of buttons) other.classList.toggle('on', other === button);
-      run();
-    });
+    this.element.append(make('p', { className: 'buttons' }, play, ...(step ? [once] : []), over));
   }
 }
 
@@ -219,17 +286,17 @@ export function scaleBar(pen, plate, pixelsPerUnit, unit = 'µm') {
   const longest = plate.width * 0.22 / pixelsPerUnit;
   const power = 10 ** Math.floor(Math.log10(longest));
   const length = [5, 2, 1].map(n => n * power).find(n => n <= longest);
-  const [x, y, w] = [16, plate.height - 16, length * pixelsPerUnit];
-  pen.strokeStyle = pen.fillStyle = '#9db2c6';
-  pen.lineWidth = 1.5;
-  pen.beginPath();
-  pen.moveTo(x, y - 4); pen.lineTo(x, y); pen.lineTo(x + w, y); pen.lineTo(x + w, y - 4);
-  pen.stroke();
-  pen.font = '12px system-ui, sans-serif';
-  pen.textAlign = 'left';
-  pen.fillText(`${number(length)} ${unit}`, x + 4, y - 7);
+  const [x, y, w] = [14, plate.height - 14, length * pixelsPerUnit], text = `${number(length)} ${unit}`;
+  pen.font = font(plate.width < 200 ? 12 : 14);
+  pen.textAlign = 'center';
+  Object.assign(pen, { strokeStyle: gray(0, 0.75), lineWidth: 3, lineJoin: 'round' }); // legible on top of ice, too
+  pen.strokeText(text, x + w / 2, y - 8);
+  pen.fillStyle = '#fff';
+  pen.fillRect(x, y - 2, w, 2);
+  pen.fillText(text, x + w / 2, y - 8);
 }
 
 export const mix = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
-export const ICE = { old: [27, 100, 190], new: [204, 227, 253] }; // ice that froze early and late
-export const css = ([r, g, b], a = 1) => `rgb(${r | 0} ${g | 0} ${b | 0} / ${a})`;
+export const gray = (level, a = 1) => `rgb(${level | 0} ${level | 0} ${level | 0} / ${a})`;
+export const ICE = { old: 90, new: 246 }; // the grays of ice that froze early and late
+export const AIR = 78; // the gray of vapor that the crystal has not touched

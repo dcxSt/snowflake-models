@@ -38,3 +38,15 @@ export class Cluster {
 
   discard() { this.model.discard(this.at); this.grid.discard() }
 }
+
+/** A cluster for a row of small plates. */
+export function panel(model, { limit, stickiness, hits, ...rest }) {
+  const cluster = new Cluster(model, limit);
+  return {
+    start() { cluster.start({ stickiness, hits }) },
+    grow: () => cluster.walk(),
+    progress: () => cluster.radius / limit,
+    draw(plate) { cluster.draw(plate, { scale: plate.side / 2 / (limit + 4) }) },
+    ...rest,
+  };
+}

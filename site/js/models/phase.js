@@ -1,7 +1,7 @@
 // A crystal with a smeared-out surface: a handle on the Rust model, and how to draw it.
 
 import { compile } from '../hex.js';
-import { ICE } from '../lab.js';
+import { AIR, ICE } from '../lab.js';
 
 const VERTEX = `#version 300 es
 void main() { gl_Position = vec4(gl_VertexID == 1 ? 3 : -1, gl_VertexID == 2 ? 3 : -1, 0, 1); }`;
@@ -13,7 +13,7 @@ uniform highp sampler2D fields; // phi, moisture, and when it froze
 uniform vec2 screen;
 uniform float scale, latest, moist;
 uniform bool bare; // show nothing but phi
-uniform vec3 old, young;
+uniform float old, young, vapor; // the grays of ice and vapor
 out vec4 color;
 
 vec3 cell(ivec2 i) { return texelFetch(fields, i, 0).rgb; }
@@ -29,13 +29,13 @@ void main() {
   vec2 p = (gl_FragCoord.xy - 0.5 * screen) / scale;
   vec3 here = at(p);
   float phi = here.x, edge = 1.0 - phi * phi;
-  if (bare) { color = vec4(mix(vec3(0.027, 0.043, 0.067), vec3(0.9, 0.95, 1.0), 0.5 + 0.5 * phi), 1); return; }
+  if (bare) { color = vec4(vec3(0.5 + 0.48 * phi), 1); return; }
   // light it from the upper left, as if it sloped down toward newer ice
   vec2 slope = vec2(at(p + vec2(1.5, 0)).z - at(p - vec2(1.5, 0)).z, at(p + vec2(0, 1.5)).z - at(p - vec2(0, 1.5)).z);
   slope *= min(1.0, 40.0 * length(slope) / latest) / max(length(slope), 1e-6);
-  vec3 ice = mix(old, young, clamp(here.z / latest, 0.0, 1.0)) * (1.0 + 0.24 * dot(slope, vec2(-0.6, 0.8)));
-  vec3 air = vec3(0.02, 0.035, 0.055) + vec3(0.2, 0.28, 0.38) * clamp(here.y / moist, 0.0, 1.0);
-  color = vec4(mix(air, ice, clamp(0.5 + 2.2 * phi, 0.0, 1.0)) + vec3(0.32, 0.4, 0.46) * edge * edge, 1);
+  float ice = mix(old, young, clamp(here.z / latest, 0.0, 1.0)) * (0.86 + 0.22 * dot(slope, vec2(-0.6, 0.8)));
+  float air = vapor * clamp(here.y / moist, 0.0, 1.0);
+  color = vec4(vec3(mix(air, ice, clamp(0.5 + 2.2 * phi, 0.0, 1.0)) + 0.3 * edge * edge), 1);
 }`;
 
 let shared;
@@ -94,8 +94,9 @@ export class Phase {
     gl.uniform1f(uniforms.latest, latest);
     gl.uniform1f(uniforms.moist, this.moisture);
     gl.uniform1i(uniforms.bare, bare);
-    gl.uniform3f(uniforms.old, ...ICE.old.map(c => c / 255));
-    gl.uniform3f(uniforms.young, ...ICE.new.map(c => c / 255));
+    gl.uniform1f(uniforms.old, ICE.old / 255);
+    gl.uniform1f(uniforms.young, ICE.new / 255);
+    gl.uniform1f(uniforms.vapor, AIR / 255);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     plate.pen.save();
     plate.pen.setTransform(1, 0, 0, 1, 0, 0);
@@ -130,4 +131,16 @@ export function restShape(epsilon) {
     points.push([tension(a) * Math.cos(a) - slope(a) * Math.sin(a), tension(a) * Math.sin(a) + slope(a) * Math.cos(a)]);
   }
   return points;
+}
+
+/** A crystal for a row of small plates. It stops when its arms are `limit` cells long. */
+export function panel(model, { limit, size = Math.round(1.25 * limit), epsilon, facets, moisture, density, longest = Infinity, ...rest }) {
+  let crystal;
+  return {
+    start() { crystal?.discard(); crystal = new Phase(model, { size, epsilon, facets, moisture, density }) },
+    grow() { crystal.step(); return crystal.arm < limit && crystal.time < longest },
+    progress: () => crystal.arm / limit,
+    draw(plate) { crystal.draw(plate, { scale: plate.side / 2 / (1.12 * limit) }) },
+    ...rest,
+  };
 }

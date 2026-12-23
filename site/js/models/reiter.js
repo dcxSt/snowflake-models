@@ -1,6 +1,7 @@
 // Reiter's flake: a handle on the Rust model, and how to draw it.
 
 import { HexGrid, placeOf } from '../hex.js';
+import { font, gray } from '../lab.js';
 
 export class Flake {
   constructor(model, size, beta) {
@@ -55,12 +56,12 @@ export class Flake {
 
   index(q, r) { return (r + this.size + 1) * this.width + q + this.size + 1 }
 
-  draw(plate, { box, scale, haze = 1.6, relief = 1 } = {}) {
-    const [, , width, height] = box ?? [0, 0, plate.width, plate.height];
-    scale ??= Math.min(width, height) / (2 * this.size + 1);
+  draw(plate, { haze = 1.6, relief = 1, ...options } = {}) {
+    const [, , width, height] = options.box ?? [0, 0, plate.width, plate.height];
+    const scale = options.scale ?? Math.min(width, height) / (2 * this.size + 1);
     this.grid.send('froze', this.numbers('froze'), this.width);
     this.grid.send('vapor', this.numbers('water'), this.width);
-    this.grid.draw(plate, { box, scale, haze, relief, latest: this.steps });
+    this.grid.draw(plate, { haze, relief, latest: this.steps, ...options, scale });
     return scale;
   }
 
@@ -69,13 +70,13 @@ export class Flake {
     const { pen } = plate;
     pen.textAlign = 'center';
     pen.textBaseline = 'middle';
-    pen.font = `${scale * 0.3}px system-ui, sans-serif`;
+    pen.font = font(scale * 0.34);
     const reach = Math.ceil(Math.hypot(plate.width, plate.height) / scale / 2) + 1, numbers = this.numbers('water');
     for (let r = -reach; r <= reach; r++) {
       for (let q = -reach; q <= reach; q++) {
         const [x, y] = placeOf(q, r);
         const water = numbers[this.index(q, r)];
-        pen.fillStyle = water >= 1 ? '#0b1a2c' : '#a9bdd0';
+        pen.fillStyle = gray(water >= 1 ? 0 : 220);
         pen.fillText(water.toFixed(2), plate.width / 2 + x * scale, plate.height / 2 + y * scale);
       }
     }
@@ -85,16 +86,30 @@ export class Flake {
   discard() { this.model.discard(this.at); this.grid.discard() }
 }
 
-/** Weather that drifts, never the same way twice. Call it once per step. */
-export class Weather {
-  constructor(beta = 0.42) { Object.assign(this, { beta, gamma: 0.001, wait: 60, changes: 0 }) }
+/** Random weather. Call it once per step. */
+class Weather {
+  constructor() { Object.assign(this, { beta: 0.3 + 0.3 * Math.random(), gamma: 0.001, wait: 60 }) }
 
   blow(flake) {
     if (--this.wait > 0) return;
     this.wait = 30 + 110 * Math.random();
-    this.changes += 1;
     this.beta = 0.28 + 0.34 * Math.random();
     this.gamma = 10 ** (-3.7 + 1.5 * Math.random());
     flake.moisten(this.beta);
   }
+}
+
+/** A flake for a row of small plates. With `random` it grows in random weather. */
+export function panel(model, { size = 60, alpha = 2.44, beta = 0.35, gamma = 0.001, random = false, ...rest }) {
+  let flake, weather;
+  return {
+    start() {
+      weather = random ? new Weather() : { beta, gamma, blow() {} };
+      if (flake) flake.start(weather.beta); else flake = new Flake(model, size, weather.beta);
+    },
+    grow() { weather.blow(flake); return flake.step(alpha, weather.gamma) },
+    progress: () => flake.arm / (0.93 * size),
+    draw(plate) { flake.draw(plate) },
+    ...rest,
+  };
 }

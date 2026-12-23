@@ -1,59 +1,64 @@
-<h2>Nobody told it where the surface is</h2>
-<p>Every point in space has a number, φ. It is −1 in vapor and +1 in ice, and slides smoothly from one to
-the other over a few cells. The surface is wherever φ happens to cross zero. So nothing has to be
-tracked, and when two branches touch, they simply merge.</p>
-<div class="tries">
-  <button data-try="fern">Grow one</button>
-  <button data-try="bare">Show φ and nothing else</button>
-</div>
+<p>A phase-field model describes the crystal by a number <var>φ</var> at every point in space. It is +1 in ice and −1 in
+vapor, and changes smoothly from one to the other over a few cells. The surface is where <var>φ</var> = 0. It does not have
+to be tracked, and branches that touch merge without any extra rule. Demange, Zapolsky, Patte and Brunel
+(<a href="https://doi.org/10.1038/s41524-017-0015-1">2017</a>, <a href="https://arxiv.org/abs/1611.03394">preprint</a>) grew
+fifteen types of snow crystals in three dimensions this way. The model on this page is a two-dimensional version of
+theirs.</p>
+
+<figure class="main">
+<canvas class="square" id="plate" role="img" aria-label="A six-armed crystal with sharp corners."></canvas>
+<p class="said" id="said"></p>
+<figcaption><b>Figure 1.</b> A crystal in moist air. The shading shows when the ice froze, as if it sloped down toward the
+newest part.</figcaption>
+<div class="controls" id="panel"></div>
+</figure>
+
+<h2>Equations</h2>
+<figure class="margin">
 <div id="profile"></div>
-<p class="note">φ across the surface, at the tip of an arm. The dashed line is where it settles when the
-surface is at rest, tanh(<i>x</i>/√2). The vapor runs out just where it is needed most.</p>
+<figcaption><b>Figure 2.</b> The surface at the tip of an arm in Figure 1. The dots are cells, and the solid line is the
+exact profile of a surface at rest.</figcaption>
+</figure>
+<p>The second field is the supersaturation <var>u</var>. In units of the thickness of the surface and the response time of
+<var>φ</var>,</p>
+<div class="equation"><math displaystyle="true"><msup><mi>γ</mi><mn>2</mn></msup><mfrac><mrow><mo>∂</mo><mi>φ</mi></mrow><mrow><mo>∂</mo><mi>t</mi></mrow></mfrac><mo>=</mo><mi>φ</mi><mo>−</mo><msup><mi>φ</mi><mn>3</mn></msup><mo>+</mo><mi>λ</mi><mi>u</mi><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>φ</mi><mn>2</mn></msup><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></math><math displaystyle="true"><mo form="infix">+</mo><mo>∇</mo><mo>⋅</mo><mrow><mo stretchy="false">(</mo><msup><mi>γ</mi><mn>2</mn></msup><mo>∇</mo><mi>φ</mi><mo stretchy="false">)</mo></mrow><mo>,</mo></math></div>
+<math display="block"><mfrac><mrow><mo>∂</mo><mi>u</mi></mrow><mrow><mo>∂</mo><mi>t</mi></mrow></mfrac><mo>=</mo><mi>D</mi><mspace width=".15em"/><mo>∇</mo><mo>⋅</mo><mrow><mo stretchy="false">(</mo><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>φ</mi><mo stretchy="false">)</mo></mrow><mo>∇</mo><mi>u</mi><mo stretchy="false">)</mo></mrow><mo>−</mo><mfrac><mi>L</mi><mn>2</mn></mfrac><mfrac><mrow><mo>∂</mo><mi>φ</mi></mrow><mrow><mo>∂</mo><mi>t</mi></mrow></mfrac><mo>.</mo></math>
+<p>The terms <var>φ</var> − <var>φ</var><sup>3</sup> hold <var>φ</var> at −1 or +1. The next one favors ice where
+<var>u</var> &gt; 0, and the last one smooths the surface, whose energy is <var>γ</var>. If <var>γ</var> depends on the
+direction, there are two more terms, which are left out here. In the second equation the factor 1 − <var>φ</var> keeps the
+vapor out of the ice, and <var>L</var> measures how much denser ice is than vapor.</p>
+<p>A flat surface at rest has the profile <var>φ</var> = tanh(<var>x</var>/√2). It hardly changes when the surface
+moves. The program uses <var>λ</var> = 3 and <var>D</var> = 1.9.</p>
 
-<h2>The trick with 1/35</h2>
-<p>A surface like this likes to be smooth and round. The way to get corners out of it is surface tension.
-Let that vary with direction, six times around the circle:</p>
-<math display="block"><mi>γ</mi><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn><mo>+</mo><mi>ε</mi><mi>cos</mi><mspace width="0.17em"/><mn>6</mn><mi>θ</mi></math>
-<p>Whether a surface is willing to face a given way depends on its <em>stiffness</em>, γ + γ″.
-Differentiating twice brings down a factor of 36. So a wobble of just 1/35, less than 3%, is enough to turn
-the stiffness negative in some directions. The crystal skips those altogether, and a skipped direction is
-a corner.</p>
-<canvas id="rest" class="still" style="aspect-ratio: 2.2" role="img" aria-label="The shape with the least surface energy. It is a circle without any variation, a rounded hexagon below 1/35 and a hexagon with sharp corners above it."></canvas>
-<p class="note">The shape a crystal with this ε would settle into if it stopped growing.</p>
-<div class="tries">
-  <button data-try="none">ε = 0</button>
-  <button data-try="little">ε = 0.02</button>
-  <button data-try="lots">ε = 0.2</button>
-</div>
-<p>With no variation at all you get four arms. Those come from the square grid underneath, which has a sense
-of direction of its own. It takes only 2% to drown that out.</p>
+<h2>Corners</h2>
+<p>The six directions of the crystal come from the surface energy</p>
+<math display="block"><mi>γ</mi><mrow><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mn>1</mn><mo>+</mo><mi>ε</mi><mspace width=".15em"/><mi>cos</mi><mspace width=".15em"/><mn>6</mn><mi>θ</mi><mo>.</mo></math>
+<p>A surface can only face the direction <var>θ</var> if the stiffness <var>γ</var> + <var>γ</var>″ =
+1 − 35 <var>ε</var> cos 6<var>θ</var> is positive there. Otherwise it can lower its energy by folding up. When <var>ε</var>
+exceeds 1/35, or 2.9%, some directions are missing on the crystal, and there is a corner in their place.</p>
+<figure class="wide">
+<div id="corners"></div>
+<figcaption><b>Figure 3.</b> Top: the shapes with the lowest surface energy for a given amount of ice. Bottom: crystals grown
+with the same <var>ε</var>. Click on one of these to load its settings into Figure 1.</figcaption>
+</figure>
+<p>The crystal grown with <var>ε</var> = 0 is not round, because the square grid itself has four preferred directions. An
+<var>ε</var> of 0.02 is enough to hide them.</p>
 
-<h2>Moist air, dry air</h2>
-<div class="tries">
-  <button data-try="moist">A fern</button>
-  <button data-try="star">A star</button>
-  <button data-try="plate">A plate</button>
-</div>
-<p>In 2017 Gilles Demange and three colleagues grew fifteen kinds of snowflake this way in 3D, from ferns to
-capped columns. This is a flat version of their model.</p>
+<h2>Surface energy or attachment</h2>
+<p>Real ice has facets because molecules attach to them slowly. In the model of Demange et al. this effect “is lost”, as they
+write, and the facets come from a surface energy with <var>ε</var> = 0.2, which is 50% higher in some
+directions than in others. On real ice it hardly varies, according to Libbrecht and Walkling
+(<a href="https://arxiv.org/abs/2306.04042">2023</a>).</p>
+<p>The equations also work the other way around, with <var>γ</var> = 1 and a <var>φ</var> that responds 20 times more slowly
+where the surface is a facet. This corresponds to a small <var>α</var>. Both versions grow hexagonal plates in dry air and
+begin to branch in moist air. The shapes alone therefore do not show which of the two effects makes the facets of ice.</p>
+<figure class="wide">
+<div id="causes"></div>
+<figcaption><b>Figure 4.</b> Facets from surface energy and from slow attachment, each in dry and in moist
+air.</figcaption>
+</figure>
 
-<h2>Right shapes, wrong reason</h2>
-<p>Real snowflakes have facets because molecules stick to them slowly. Here that effect was dropped to save
-computing time, and the facets were put back by way of surface tension. With ε at 0.2 it is 50% higher in some
-directions than in others. On real ice, Kenneth Libbrecht argues, it hardly varies.</p>
-<p>So do it the other way around. Make surface tension the same in every direction, and let flat facets
-respond 20 times more slowly.</p>
-<button data-try="slow">Slow facets instead</button>
-<p>That grows a hexagon too, and then arms with flat ends, just like in
-<a href="../front-tracking/">front tracking</a>. So a lifelike picture can’t tell you which of the two real
-ice does. For that you have to go and measure.</p>
-
-<h2>Where it parts ways with ice</h2>
-<ul>
-  <li><b>The ice is hardly denser than the vapor.</b> Here it is less than 2 times denser. Real ice is about a
-  million times denser, so it grows far more slowly, and waiting for that on a computer would take
-  forever.</li>
-  <li><b>The surface is far too thick.</b> Six cells, on an arm that is 160 cells long. On a real snowflake it
-  is a few molecules.</li>
-  <li><b>Dry air is out of reach.</b> That is where the simplest crystals grow.</li>
-</ul>
+<h2>Limitations</h2>
+<p>The ice is only a few times denser than the vapor. In reality the factor is about a million, and the crystal grows too
+slowly for this method. The surface is six cells thick on arms that are 160 cells long, while on a real
+crystal it is a few molecules. The simplest crystals, which grow in very dry air, are out of reach.</p>

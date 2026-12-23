@@ -59,7 +59,7 @@ in float age, crowd;
 uniform mat3 turn;
 uniform float middle, far;
 uniform bool cut;
-uniform vec3 old, young;
+uniform float old, young; // the grays of ice
 uniform sampler2D rings; // when the cells in the plane of the cut froze
 out vec4 color;
 
@@ -74,19 +74,19 @@ void main() {
       ivec2 size = textureSize(rings, 0);
       ivec2 cell = ivec2(round(on.xz + vec2(0, middle))) + size / 2;
       float t = cell == clamp(cell, ivec2(0), size - 1) ? texelFetch(rings, cell, 0).r : -1.0;
-      if (t >= 0.0) { color = vec4(mix(old, young, t), 1); return; }
+      if (t >= 0.0) { color = vec4(vec3(mix(old, young, t)), 1); return; }
     }
   }
-  vec3 n = normalize(0.45 * face + normal), lamp = normalize(vec3(-0.55, 0.62, 0.56));
+  vec3 n = normalize(0.3 * face + normal), lamp = normalize(vec3(-0.62, 0.66, 0.3));
   float light = max(dot(n, lamp), 0.0);
   float sky = 0.5 + 0.5 * dot(n, normalize(vec3(0.5, -0.2, 0.8)));
   float edge = pow(1.0 - max(dot(n, eye), 0.0), 3.0);
-  float glint = pow(max(dot(n, normalize(lamp + eye)), 0.0), 36.0);
+  float glint = pow(max(dot(n, normalize(lamp + eye)), 0.0), 40.0);
   float open = 1.0 - smoothstep(0.25, 0.85, crowd);
-  vec3 ice = mix(old, young, 0.15 + 0.85 * age);
-  float lit = (0.92 * light + 0.38 * sky * sky) * (0.3 + 0.7 * open);
-  color = vec4(mix(vec3(0.03, 0.11, 0.26), ice, lit)
-    + vec3(0.75, 0.87, 1.0) * (0.3 * edge * open + 0.28 * glint), 1);
+  float ice = mix(old, young, 0.25 + 0.75 * age);
+  float lit = (1.05 * light + 0.4 * sky * sky) * (0.25 + 0.75 * open);
+  lit /= pow(1.0 + lit * lit * lit, 1.0 / 3.0); // like film, it takes a lot of light to get to white
+  color = vec4(vec3(mix(0.05, ice, lit) + 0.2 * edge * open + 0.2 * glint), 1);
 }`;
 
 const SIDES = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]]; // at 0, 60, 120 ... degrees
@@ -109,12 +109,12 @@ function start() {
   const program = compile(gl, VERTEX, FRAGMENT);
   const uniforms = new Proxy({}, { get: (known, name) => known[name] ??= gl.getUniformLocation(program, name) });
   gl.enable(gl.DEPTH_TEST);
-  gl.clearColor(7 / 255, 11 / 255, 17 / 255, 1);
+  gl.clearColor(0, 0, 0, 1);
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   return { canvas, gl, program, uniforms };
 }
 
-export class Solid {
+class Solid {
   /** `columns` are the [q, r] of the wedge, one after another. With `mirror`, layer 0 is the middle. */
   constructor(columns, layers, mirror) {
     const { gl, program } = shared ??= start();
@@ -221,7 +221,7 @@ export class Solid {
   }
 
   /** `turn` is a rotation, column by column, and `scale` is in CSS pixels per cell. */
-  draw(plate, { turn, scale, cut = false, colors = ICE, box = [0, 0, plate.width, plate.height] }) {
+  draw(plate, { turn, scale, cut = false, box = [0, 0, plate.width, plate.height] }) {
     const { gl, canvas, program, uniforms } = shared;
     const [x, y, width, height] = box.map(n => Math.round(n * plate.sharpness));
     if (canvas.width < width) canvas.width = width;
@@ -236,8 +236,8 @@ export class Solid {
     gl.uniform1f(uniforms.far, 7 * size);
     gl.uniform1f(uniforms.deep, 1.1 * size);
     gl.uniform1i(uniforms.cut, cut);
-    gl.uniform3f(uniforms.old, ...colors.old.map(c => c / 255));
-    gl.uniform3f(uniforms.young, ...colors.new.map(c => c / 255));
+    gl.uniform1f(uniforms.old, ICE.old / 255);
+    gl.uniform1f(uniforms.young, ICE.new / 255);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.section);
     gl.uniform1i(uniforms.rings, 0);
@@ -279,10 +279,10 @@ export const pose = (lean, spin) => matrix(then(about('x', -lean), about('z', sp
 const VIEWS = { top: about('x', 0), tilt: then(about('x', -56), about('z', 14)), side: about('x', -82) };
 
 /** Which way a crystal is turned. Drag the plate to turn it by hand. */
-export class View {
+class View {
   constructor(film, name = 'top') {
     Object.assign(this, { film, now: VIEWS[name], goal: null });
-    const { plate } = film, { canvas } = plate;
+    const [plate] = film.plates, { canvas } = plate;
     let last = null;
     canvas.classList.add('turns');
     canvas.addEventListener('pointerdown', event => { last = plate.point(event); canvas.setPointerCapture(event.pointerId) });
@@ -317,9 +317,8 @@ export class View {
 export function turntable(panel, film, name = 'top') {
   const view = new View(film, name);
   const change = () => { film.changed = true };
-  const choice = panel.choice({ options: { top: 'Top', tilt: 'Tilted', side: 'Side' }, value: name, change: name => view.to(name) });
-  const cut = panel.toggle({ label: 'Cut it open', change: on => { if (on) look('side', true); change() } });
-  choice.element.after(cut.element);
+  const choice = panel.choice({ label: 'View', options: { top: 'top', tilt: 'tilted', side: 'side' }, value: name, change: name => view.to(name) });
+  const cut = panel.toggle({ label: 'cut in half', change: on => { if (on) { choice.value = 'side'; view.to('side') } change() } });
   const zoom = panel.slider({ label: 'Zoom', min: 1, max: 10, log: true, value: 1, show: x => `${number(x, 2)}×`, change });
   view.onturn = () => { choice.value = null };
   const look = (name, open = false, close = 1) => {
@@ -344,24 +343,28 @@ export class Specimen {
   get froze() { return this.model.f32(this.model.froze(this.at), this.solid.columns.length / 2 * this.layers) }
 
   /**
-   * Draw it so that it fills the plate, or a part of it. Returns the scale, in pixels per cell.
-   * `restless` is true afterwards if there is more to come, even if the crystal is done growing.
+   * Draw it, with `reach` cells between the middle of the plate and its edge, or so that it fills
+   * the plate. Returns the scale in pixels per cell. `restless` is true afterwards if there is more
+   * to come, even if the crystal is done growing.
    */
-  draw(plate, turn, { zoom = 1, cut = false, box, colors, least = 8, last = false } = {}) {
+  draw(plate, turn, { zoom = 1, cut = false, box, reach, least = 8, last = false } = {}) {
     this.restless = false;
     if (this.built !== this.time) {
-      if (last || performance.now() > this.due) { // finding the faces takes a few milliseconds
+      const now = performance.now();
+      if (last || now > this.due) { // finding the faces takes a few milliseconds
         this.solid.build(this.froze, this.time, this.radius, this.height);
         this.built = this.time;
-        this.due = performance.now() + 60;
+        this.due = now + Math.max(60, 15 * (performance.now() - now));
       } else this.restless = true;
     }
     const [, , width, height] = box ?? [0, 0, plate.width, plate.height];
-    const goal = Math.max(least, 1.14 * this.solid.reach(turn));
-    this.wide = this.wide ? this.wide + (goal - this.wide) * 0.12 : goal;
-    if (Math.abs(this.wide / goal - 1) > 0.004) this.restless = true;
-    const scale = zoom * Math.min(width, height) / 2 / this.wide;
-    this.solid.draw(plate, { turn, scale, cut, box, colors });
+    if (!reach) {
+      const goal = Math.max(least, 1.14 * this.solid.reach(turn));
+      this.wide = this.wide ? this.wide + (goal - this.wide) * 0.12 : goal;
+      if (Math.abs(this.wide / goal - 1) > 0.004) this.restless = true;
+    }
+    const scale = zoom * Math.min(width, height) / 2 / (reach ?? this.wide);
+    this.solid.draw(plate, { turn, scale, cut, box });
     return scale;
   }
 

@@ -1,22 +1,13 @@
-// Nakaya's chart, grown instead of drawn: one crystal for every kind of weather, seen from the side.
+// Nakaya's diagram, computed: the cross section of a crystal for every temperature and supersaturation.
 
-import { Plate, Panel, mix, ICE, calm, duration, number, percent } from './lab.js';
+import { Plate, Panel, ICE, calm, duration, font, gray, number, percent } from './lab.js';
 import { cloud } from './weather.js';
 import { shape } from './models/cylinder.js';
 
 const MOISTURE = [0.16, 0.08, 0.04, 0.02, 0.01, 0.005];
 const COLD = { wide: [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 18, 20, 25, 30], narrow: [2, 5, 8, 12, 15, 20, 30] };
 const [CELLS, LIMIT, DX] = [36, 24, 0.5]; // the grid, the size of a finished crystal, and µm per cell
-// What grows in the lab, and down to what temperature.
-const LAB = [[3.5, 'plates'], [9.5, 'columns'], [22, 'plates'], [99, 'columns']];
-const PLATE = ICE, BLOCK = { old: [82, 98, 114], new: [222, 230, 238] }, COLUMN = { old: [0, 112, 90], new: [196, 245, 230] };
-
-/** Blue if it is wide, green if it is tall, and gray in between. */
-const tint = ratio => {
-  const lean = Math.max(-1, Math.min(1, Math.log(ratio) / Math.log(3)));
-  const to = lean < 0 ? PLATE : COLUMN;
-  return ['old', 'new'].map(when => mix(BLOCK[when], to[when], Math.min(1, 1.6 * Math.abs(lean))));
-};
+const LAB = [[3.5, 'plates'], [9.5, 'columns'], [22, 'plates'], [99, 'columns']]; // what grows in the lab, and down to where
 
 export function nakaya(canvas, controls, picked) {
   const plate = new Plate(canvas);
@@ -24,13 +15,13 @@ export function nakaya(canvas, controls, picked) {
     () => new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }));
   let crystals = [], cold = [], started = false, over = null;
   const choice = new Panel(controls).choice({
-    label: 'Libbrecht’s numbers for', options: { narrow: 'Narrow facets', wide: 'Wide facets' }, value: 'narrow', change: () => grow(),
+    label: 'Barriers measured on', options: { narrow: 'narrow facets', wide: 'wide facets' }, value: 'narrow', change: () => grow(),
   });
 
   function grow() {
     started = true;
     cold = canvas.clientWidth < 620 ? COLD.narrow : COLD.wide;
-    canvas.style.aspectRatio = cold === COLD.narrow ? 7 / 7.4 : 14 / 6.9;
+    canvas.style.aspectRatio = cold === COLD.narrow ? 7 / 7.6 : 14 / 7;
     crystals = MOISTURE.flatMap((sigma, row) => cold.map((c, column) => ({ id: row * cold.length + column, sigma, cold: c, row, column })));
     workers.forEach((worker, w) => worker.postMessage({
       crystals: crystals.filter(({ id }) => id % workers.length === w).map(({ id, cold, sigma }) => ({ id, cold, sigma })),
@@ -50,15 +41,16 @@ export function nakaya(canvas, controls, picked) {
 
   /** Turn a crystal into a small picture. */
   function paint(crystal) {
-    const { froze, time, radius, height } = crystal, size = 2 * LIMIT + 2;
+    const { froze, time } = crystal, size = 2 * LIMIT + 2;
     crystal.picture ??= Object.assign(document.createElement('canvas'), { width: size, height: size });
     const pen = crystal.picture.getContext('2d'), image = pen.createImageData(size, size);
-    const [old, young] = tint((height + 0.5) / (radius + 0.5));
     for (let r = 0; r <= LIMIT; r++) for (let z = 0; z <= LIMIT; z++) {
       const t = froze[r * CELLS + z];
       if (t < 0) continue;
-      const color = mix(old, young, t / time);
-      for (const px of [LIMIT + 1 + r, LIMIT - r]) for (const py of [LIMIT + 1 + z, LIMIT - z]) image.data.set([...color, 255], 4 * (py * size + px));
+      const level = ICE.old + (ICE.new - ICE.old) * t / time;
+      for (const px of [LIMIT + 1 + r, LIMIT - r]) for (const py of [LIMIT + 1 + z, LIMIT - z]) {
+        image.data.set([level, level, level, 255], 4 * (py * size + px));
+      }
     }
     pen.putImageData(image, 0, 0);
   }
@@ -72,31 +64,30 @@ export function nakaya(canvas, controls, picked) {
 
   /** The sizes of the margins and of a cell of the chart. */
   const layout = () => {
-    const [left, bottom] = [plate.width < 620 ? 40 : 58, 66];
+    const [left, bottom] = [plate.width < 620 ? 46 : 64, 78];
     return { left, bottom, w: (plate.width - left - 8) / cold.length, h: (plate.height - bottom - 8) / MOISTURE.length };
   };
 
   function draw() {
     if (!cold.length) return;
-    const pen = plate.clean(), { left, w, h } = layout();
+    const pen = plate.clean(), { left, w, h } = layout(), right = left + w * cold.length;
     const x = column => left + (column + 0.5) * w, y = row => 8 + (row + 0.5) * h;
     const foot = 8 + MOISTURE.length * h;
-    pen.font = '13px system-ui, sans-serif';
-    pen.textBaseline = 'middle';
     if (over) {
-      pen.fillStyle = '#1b2938';
+      pen.fillStyle = gray(48);
       pen.fillRect(x(over.column) - w / 2, y(over.row) - h / 2, w, h);
     }
     pen.imageSmoothingEnabled = false;
-    const size = Math.min(w, h) * 0.92;
+    const size = Math.min(w, h) * 0.9;
     for (const { picture, row, column } of crystals) {
       if (picture) pen.drawImage(picture, x(column) - size / 2, y(row) - size / 2, size, size);
     }
-    pen.fillStyle = '#9db2c6';
+    pen.font = font(15);
+    pen.fillStyle = gray(225);
     pen.textAlign = 'right';
-    MOISTURE.forEach((sigma, row) => pen.fillText(percent(sigma), left - 8, y(row)));
+    MOISTURE.forEach((sigma, row) => pen.fillText(percent(sigma), left - 10, y(row) + 5));
     pen.textAlign = 'center';
-    cold.forEach((c, column) => pen.fillText(w > 44 || column % 2 === 0 || cold === COLD.narrow ? `−${c}°` : '', x(column), foot + 14));
+    cold.forEach((c, column) => pen.fillText(`−${c}`, x(column), foot + 16));
 
     // how moist it is inside a cloud
     const line = sigma => 8 + (0.5 + Math.log2(MOISTURE[0] / sigma)) * h;
@@ -104,33 +95,33 @@ export function nakaya(canvas, controls, picked) {
     pen.beginPath();
     pen.rect(left, 8, w * cold.length, foot - 8);
     pen.clip();
-    pen.strokeStyle = 'rgb(157 178 198 / .6)';
+    pen.strokeStyle = gray(200);
     pen.setLineDash([4, 5]);
     pen.beginPath();
     cold.forEach((c, column) => pen.lineTo(x(column), line(cloud(c))));
     pen.stroke();
     pen.restore();
 
-    // what the lab says
+    // what grows in the lab
     const across = c => {
       const next = cold.findIndex(d => d > c);
-      if (next <= 0) return next ? left + w * cold.length : left;
+      if (next <= 0) return next ? right : left;
       return x(next - 1) + (c - cold[next - 1]) / (cold[next] - cold[next - 1]) * w;
     };
     let from = left;
+    pen.strokeStyle = gray(225);
     for (const [until, name] of LAB) {
-      const to = until > cold.at(-1) ? left + w * cold.length : across(until);
-      const color = name === 'plates' ? [47, 119, 208] : [0, 138, 110];
-      pen.fillStyle = `rgb(${color.join(' ')})`;
-      pen.fillRect(from + 1, foot + 30, to - from - 2, 24);
-      pen.fillStyle = '#fff';
-      if (to - from > 44) pen.fillText(name, (from + to) / 2, foot + 42.5);
+      const to = until > cold.at(-1) ? right : across(until);
+      pen.beginPath();
+      pen.moveTo(from + 3, foot + 36);
+      pen.lineTo(to - 3, foot + 36);
+      pen.stroke();
+      if (to - from > 40) pen.fillText(name, (from + to) / 2, foot + 54);
       from = to;
     }
-    pen.fillStyle = '#9db2c6';
     pen.textAlign = 'right';
-    pen.fillText('lab', left - 8, foot + 42.5);
-    pen.textBaseline = 'alphabetic';
+    pen.fillText('°C', left - 10, foot + 16);
+    pen.fillText('lab', left - 10, foot + 41);
   }
 
   const find = event => {
@@ -140,9 +131,9 @@ export function nakaya(canvas, controls, picked) {
     return crystals.find(c => c.column === column && c.row === row) ?? null;
   };
   const say = () => {
-    if (!over?.time) { picked.textContent = 'Point at a crystal to read its story. Press it to grow it in three dimensions.'; return }
+    if (!over?.time) { picked.textContent = 'Point at a crystal for its size and age.'; return }
     const { cold, sigma, radius, height, time } = over;
-    picked.textContent = `−${cold} °C and ${percent(sigma)} supersaturation: ${shape(radius, height)}, ${number(2 * radius * DX)} µm wide and ${number(2 * height * DX)} µm tall after ${duration(time)}.`;
+    picked.innerHTML = `−${cold} °C, <var>σ</var><sub>∞</sub> = ${percent(sigma)}: ${shape(radius, height)}, ${number(2 * radius * DX)} µm wide and ${number(2 * height * DX)} µm tall after ${duration(time)}.`;
   };
   canvas.addEventListener('pointermove', event => { const next = find(event); if (next !== over) { over = next; say(); later() } });
   canvas.addEventListener('pointerleave', () => { over = null; say(); later() });

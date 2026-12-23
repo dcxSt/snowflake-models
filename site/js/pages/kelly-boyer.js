@@ -1,141 +1,106 @@
-import { load, Plate, Film, Panel, captions, connect, number, duration, percent, scaleBar } from '../lab.js';
+import { load, Plate, Film, Row, Panel, duration, font, number, percent, scaleBar } from '../lab.js';
 import { turntable } from '../solid.js';
-import { Weather, cloud } from '../weather.js';
-import { Crystal } from '../models/kelly_boyer.js';
+import { Weather } from '../weather.js';
+import { Crystal, panel as small } from '../models/kelly_boyer.js';
 
 const [model, measured] = await Promise.all([load('kelly_boyer'), load('cylinder')]);
-const plate = new Plate(document.querySelector('#plate'));
-const panel = new Panel(document.querySelector('#panel'));
-const caption = captions(document.querySelector('#captions'), 'Time', 'Wide and tall', 'Cells frozen');
+const find = id => document.getElementById(id);
+const plate = new Plate(find('plate')), panel = new Panel(find('panel'));
 
 const BOX = { rings: 90, layers: 70 }, WIDEST = 58, TALLEST = 46, MOST = 60000;
-let crystals = []; // one, or two to compare
-let pilot = null;  // changes the weather along the way
-let blown = false; // whether the weather has just changed
+const largest = ({ radius, height }) => Math.max(radius, height);
+
+let crystal, trip = null; // the weather to come, as { later, until }
+let moved = false;        // whether the weather has changed since the last step
 
 const film = new Film(plate, {
-  budget: 12,
-  pace: () => crystals.length === 2 ? 60 : Infinity,
   grow() {
-    if (crystals.length === 2) {
-      // Let the one that is behind go first.
-      const [a, b] = crystals;
-      const next = (a.radius - b.radius || a.cells - b.cells) <= 0 ? a : b;
-      next.step();
-      return Math.min(a.radius, b.radius) < 30;
+    if (trip && largest(crystal) >= trip.until) {
+      weather.set(trip.later.cold, trip.later.sigma);
+      trip = null;
+      moved = true;
     }
-    const [crystal] = crystals;
-    pilot?.(crystal);
-    if (blown) {
-      crystal.change(weather);
-      weather.mark();
-      blown = false;
-    }
+    if (moved) { crystal.change(weather); weather.mark(); moved = false }
     crystal.step();
     return crystal.radius < WIDEST && crystal.height < TALLEST && crystal.cells < MOST;
   },
   draw() {
-    const pen = plate.clean(), turn = table.turn();
-    const look = { zoom: table.zoom, cut: table.cut, last: film.done || !film.playing };
-    if (crystals.length === 1) {
-      const [crystal] = crystals;
-      const scale = crystal.draw(plate, turn, look);
-      scaleBar(pen, plate, scale / crystal.dx);
-      caption(duration(crystal.time), size(crystal), number(crystal.cells));
-    } else {
-      crystals.forEach((crystal, i) => {
-        const [x, width] = [i * plate.width / 2, plate.width / 2];
-        crystal.draw(plate, turn, { ...look, box: [x, 0, width, plate.height] });
-        pen.textAlign = 'center';
-        pen.fillStyle = '#9db2c6';
-        pen.font = '15px system-ui, sans-serif';
-        pen.fillText(`${percent(crystal.sigma)} supersaturation`, x + width / 2, 32);
-        pen.fillStyle = '#e6eff7';
-        pen.font = '600 24px system-ui, sans-serif';
-        pen.fillText(`${number(crystal.time)} s`, x + width / 2, plate.height - 26);
-      });
-      const both = show => crystals.map(show).join(' and ');
-      caption(both(c => `${number(c.time)} s`), both(size), both(c => number(c.cells)));
-    }
-    if (crystals.some(c => c.restless)) film.changed = true;
+    const pen = plate.clean();
+    const scale = crystal.draw(plate, table.turn(), { zoom: table.zoom, cut: table.cut, last: film.done || !film.playing });
+    scaleBar(pen, plate, scale / crystal.dx);
+    if (crystal.restless) film.changed = true;
+    find('said').textContent = `After ${duration(crystal.time)}: ${number(2 * crystal.radius * crystal.dx)} µm wide and ${number(2 * crystal.height * crystal.dx)} µm tall, ${number(crystal.cells)} cells.`;
   },
 });
-const size = c => `${number(2 * c.radius * c.dx)} × ${number(2 * c.height * c.dx)} µm`;
 
-function grow(...recipes) {
-  for (const crystal of crystals) crystal.discard();
-  crystals = recipes.map(recipe => Object.assign(new Crystal(model, measured, { ...BOX, ...recipe }), { sigma: recipe.sigma }));
+function start() {
+  crystal?.discard();
+  crystal = new Crystal(model, measured, { ...BOX, cold: weather.cold, sigma: weather.sigma });
+  moved = false;
   weather.forget();
   weather.mark();
   weather.draw();
-  blown = false;
   film.restart();
   film.play();
 }
 
-/** Grow one crystal, starting in this weather. */
-function one({ cold = weather.cold, sigma = weather.sigma } = {}, way = null, view = 'tilt') {
-  weather.set(cold, sigma);
-  pilot = way;
-  table.look(view);
-  grow({ cold, sigma });
+/** Grow a crystal in this weather, or in one kind of weather and then another. */
+let first = { cold: 15, sigma: 0.05 };
+function use({ weather: { cold, sigma }, later, until }) {
+  first = { cold, sigma, later, until };
+  again();
+}
+function again() {
+  weather.set(first.cold, first.sigma);
+  trip = first.later ? { later: first.later, until: first.until } : null;
+  start();
 }
 
-let again = () => one();
-panel.transport(film, () => again());
-const table = turntable(panel, film, 'tilt');
-const weather = new Weather(panel, {
-  cold: 15, sigma: 0.05,
-  change: () => {
-    pilot = null;
-    if (crystals.length === 1 && !film.done) blown = true; else { again = () => one(); again() }
-  },
-});
-
-/** Let the weather drift to another place, once the crystal is big enough. */
-const drift = (when, { cold, sigma }) => {
-  let ready = false;
-  return crystal => {
-    ready ||= when(crystal);
-    if (!ready || (weather.cold === cold && weather.sigma === sigma)) return;
-    const next = Math.abs(weather.cold - cold) <= 0.5 ? cold : weather.cold + 0.5 * Math.sign(cold - weather.cold);
-    const left = Math.abs(cold - next);
-    weather.set(next, left ? sigma + (weather.sigma - sigma) * left / (left + 0.5) : sigma);
-    blown = true;
-  };
-};
-
-/** A trip that is never the same twice, always close to what the inside of a cloud is like. */
-const wander = () => {
-  let [goal, wait] = [weather.cold, 0];
-  return () => {
-    if (wait-- > 0) return;
-    if (Math.abs(goal - weather.cold) < 0.5) goal = 3 + 25 * Math.random();
-    const cold = weather.cold + 0.5 * Math.sign(goal - weather.cold);
-    weather.set(cold, Math.max(0.01, cloud(cold) * (0.45 + 0.35 * Math.sin(1.7 * cold))));
-    blown = true;
-    wait = 20;
-  };
-};
-
-const run = trial => () => { again = trial; trial() };
-const pair = fixed => run(() => {
-  table.look('tilt');
-  pilot = null;
-  weather.set(15, 0.05);
-  grow(...[0.01, 0.1].map(sigma => ({ cold: 15, sigma, fixed })));
-});
-connect({
-  star: run(() => one({ cold: 15, sigma: 0.05 })),
-  plate: run(() => one({ cold: 20, sigma: 0.01 })),
-  column: run(() => one({ cold: 30, sigma: 0.02 })),
-  skeleton: run(() => one({ cold: 8, sigma: 0.01 })),
-  same: pair([0.7, 0.1]),
-  different: pair(null),
-  capped: run(() => one({ cold: 30, sigma: 0.03 }, drift(({ height }) => height >= 18, { cold: 15, sigma: 0.04 }))),
-  wander: run(() => { const cold = Math.round(6 + 20 * Math.random()); one({ cold, sigma: 0.6 * cloud(cold) }); pilot = wander() }),
-});
 // The chart on the front page links here with the weather in the address, like #15,0.04
 const [, cold, sigma] = location.hash.match(/^#([\d.]+),([\d.]+)$/) ?? [];
-if (cold) again = () => one({ cold: Math.min(32, Math.max(1, +cold)), sigma: Math.min(0.32, Math.max(0.005, +sigma)) });
-again();
+if (cold) first = { cold: Math.min(32, Math.max(1, +cold)), sigma: Math.min(0.32, Math.max(0.005, +sigma)) };
+
+panel.transport(film, again);
+const weather = new Weather(panel, { ...first, change(cold, sigma) {
+  if (trip || film.done) first = { cold, sigma };
+  trip = null;
+  if (film.done) start(); else moved = true;
+} });
+const table = turntable(panel, film, 'tilt');
+start();
+
+/** A small plate. Pressing it grows a larger crystal in Figure 1. */
+const sample = (label, conditions, more) => small(model, measured, {
+  label, limit: 40, ...conditions, ...more,
+  load() { table.look('tilt'); use(conditions); plate.canvas.scrollIntoView({ block: 'nearest' }) },
+});
+const name = ({ cold, sigma }) => `−${cold} °C, ${percent(sigma)}`;
+
+new Row(find('habits'), [[2, 0.03], [5, 0.02], [15, 0.02], [30, 0.05]].map(([cold, sigma]) => {
+  const weather = { cold, sigma };
+  return sample(name(weather), { weather }, { layers: 56, reach: 50 });
+}));
+
+new Row(find('changes'), [
+  { weather: { cold: 30, sigma: 0.03 }, later: { cold: 15, sigma: 0.04 }, until: 13 },
+  { weather: { cold: 5, sigma: 0.02 }, later: { cold: 15, sigma: 0.04 }, until: 13 },
+  { weather: { cold: 20, sigma: 0.01 }, later: { cold: 15, sigma: 0.08 }, until: 16 },
+  { weather: { cold: 15, sigma: 0.04 }, later: { cold: 5, sigma: 0.03 }, until: 16 },
+].map(({ weather, later, until }) =>
+  sample(`${name(weather)}, then ${name(later)}`, { weather, later, until }, { limit: 34, reach: later.cold === 5 ? 46 : 38 })));
+
+// The same crystal twice, with a clock
+new Row(find('linear'), [[true, 0.01], [true, 0.1], [false, 0.01], [false, 0.1]].map(([fixed, sigma]) => {
+  const one = small(model, measured, {
+    label: `${fixed ? 'constant <var>α</var>' : '<var>α</var>(<var>σ</var>)'}, <var>σ</var><sub>∞</sub> = ${percent(sigma)}`,
+    weather: { cold: 15, sigma, fixed: fixed ? [0.2, 0.05] : null }, limit: 30, layers: 36,
+  });
+  return { ...one, draw(plate) {
+    const more = one.draw(plate), { pen } = plate;
+    pen.font = font(15);
+    pen.fillStyle = '#fff';
+    pen.textAlign = 'left';
+    pen.fillText(duration(one.crystal.time), 10, plate.height - 11);
+    return more;
+  } };
+}));

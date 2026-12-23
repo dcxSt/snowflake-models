@@ -25,3 +25,17 @@ export class Crystal {
     this.grid.draw(plate, { scale: Math.min(scale, width / 9), now: Math.floor(step), latest: step, ...options });
   }
 }
+
+/** A crystal for a row of small plates. */
+export function panel(model, { rule, steps, ...rest }) {
+  const crystal = new Crystal(model, steps);
+  crystal.grow(rule);
+  let step;
+  return {
+    start() { step = 0 },
+    grow: () => ++step < steps,
+    progress: () => step / steps,
+    draw(plate) { crystal.draw(plate, step, { scale: plate.side / (2 * steps + 3) }) },
+    ...rest,
+  };
+}

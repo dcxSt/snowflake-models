@@ -1,59 +1,62 @@
-<h2>The dials are gone</h2>
-<p>James Kelly and Everett Boyer kept the grid of the snowfakes and threw out the 23 numbers. What is
-left is two steps:</p>
-<ol>
-  <li><b>Let the vapor settle.</b> It gets around so much faster than the crystal grows that it always
-  has time to.</li>
-  <li><b>Grow until one more cell is full.</b> The physics says how fast each one fills up, so jump ahead
-  to the first and freeze it.</li>
-</ol>
-<p>Each cell is 1 µm wide here, and the clock runs in seconds. The only thing you have to supply is how
-well the ice holds on to the molecules that hit it, and Kenneth Libbrecht has worked that out for every
-temperature. So the dials have turned into weather.</p>
-<div class="tries">
-  <button data-try="star">−15 °C, 5%</button>
-  <button data-try="plate">−20 °C, 1%</button>
-  <button data-try="column">−30 °C, 2%</button>
-  <button data-try="skeleton">−8 °C, 1%</button>
-</div>
+<p>James Kelly and Everett Boyer (<a href="https://doi.org/10.1021/cg401862u">2014</a>,
+<a href="https://arxiv.org/abs/1308.4910">preprint</a>) keep the grid of <a href="../gravner-griffeath/">section 6</a> and
+replace its 23 parameters by the physics of sections <a href="../spherical-automaton/">4</a> and
+<a href="../cylindrical-automaton/">5</a>. The vapor obeys Laplace’s equation, the surface grows at the speed
+<var>α</var><var>v</var><sub>kin</sub><var>σ</var>, and <var>α</var> follows from nucleation barriers that Libbrecht has
+measured. Only the temperature and the supersaturation are left to choose.</p>
 
-<h2>A proof that needs no measurements</h2>
-<p>Suppose ice were equally sticky in all weather. Then ten times more vapor would make every bit of the
-crystal grow exactly ten times faster, and it would pass through the very same shapes. It is the same
-film, played faster.</p>
-<button data-try="same">Ice that is always equally sticky</button>
-<p>The two froze the same cells in the same order. Only the clocks differ.</p>
-<p>Real snowflakes don’t do that. At −15 °C, dry air gives plain plates and moist air gives ferns. So the
-stickiness must depend on the vapor, and you know it from the shapes alone, before measuring
-anything.</p>
-<button data-try="different">Ice that gets stickier in moist air</button>
+<figure class="main">
+<canvas class="square turns" id="plate" role="img" aria-label="A crystal in three dimensions. Its shape depends on the temperature and the supersaturation."></canvas>
+<p class="said" id="said"></p>
+<figcaption><b>Figure 1.</b> A crystal on a grid of 1 µm cells. The temperature and the supersaturation can be changed while
+it grows, with the sliders or by clicking in the diagram. Drag the crystal to turn it.</figcaption>
+<div class="controls" id="panel"></div>
+</figure>
 
-<h2>How the weather caps a column</h2>
-<p>On <a href="../gravner-griffeath/">the last page</a>, a column with a plate on each end took two sets of
-made-up numbers. Here it takes a fall. High in the cloud, at −30 °C, columns grow. Further down, at
-−15 °C, it is plates.</p>
-<button data-try="capped">Fall from −30 to −15 °C</button>
-<p>Nobody told it to put on hats. The ends of the column stick out into the freshest air, so that is where
-the plates start.</p>
+<figure class="wide">
+<div id="habits"></div>
+<figcaption><b>Figure 2.</b> Crystals at four temperatures. Click on a plate to load its settings into Figure 1.</figcaption>
+</figure>
 
-<h2>Now you fly</h2>
-<p>Drag the dot around the weather chart while a crystal grows. The line shows where it has been, and the
-crystal keeps a record of its own.</p>
-<button data-try="wander">Take a random trip through a cloud</button>
-<p>“A letter from the sky” is what Ukichiro Nakaya called a snowflake. This is how it gets written.</p>
+<h2>Algorithm</h2>
+<p>Vapor spreads much faster than the crystal grows, so <var>σ</var> can be computed for the present shape as if it did not
+move. This is done by repeating</p>
+<div class="equation"><math displaystyle="true"><mi>σ</mi><mo>←</mo><mfrac><mrow><mfrac><mn>2</mn><mn>3</mn></mfrac><munder><mo movablelimits="true">∑</mo><mtext>beside</mtext></munder><msub><mi>σ</mi><mi>i</mi></msub><mo>+</mo><munder><mo movablelimits="true">∑</mo><mtext>above, below</mtext></munder><msub><mi>σ</mi><mi>j</mi></msub></mrow><mrow><mn>6</mn><mo>+</mo><mi>K</mi></mrow></mfrac><mo>,</mo><mspace width="1.4em"/></math><math displaystyle="true"><mi>K</mi><mo>=</mo><mfrac><mn>2</mn><msqrt><mn>3</mn></msqrt></mfrac><mfrac><mrow><mi>α</mi><mi mathvariant="normal">Δ</mi><mi>x</mi></mrow><msub><mi>X</mi><mn>0</mn></msub></mfrac></math></div>
+<p>in every cell until it stops changing. The term <var>K</var> is what the crystal absorbs. It is zero in cells that do not
+touch the ice, and on the basal faces it lacks the factor 2/√3. A frozen neighbor counts with the value of the cell itself.</p>
+<p>From <var>σ</var> follows the time at which each cell of the surface will be full. The program jumps to the earliest of
+these times, freezes that cell, and computes the vapor again.</p>
 
-<h2>Where it parts ways with ice</h2>
-<ul>
-  <li><b>No side branches.</b> A real star at −15 °C bristles with them once the air is moist. Here the
-  arms stay plain petals.</li>
-  <li><b>The cells still matter.</b> Nothing here says how sharp a tip may get, so it is always one cell
-  sharp. With cells a third as wide, a star gets just as big in half the time. A solid column hardly
-  notices.</li>
-  <li><b>No ridges.</b> The authors point out that their plates lack them, though real ones often have
-  them.</li>
-  <li><b>It can’t tell a wide facet from a narrow one.</b> A cell judges the surface by counting the ice
-  next to it. According to Libbrecht that difference is what decides between plates and columns. This
-  page uses the numbers for narrow facets everywhere, which is a shortcut.</li>
-</ul>
-<p>Even so, Libbrecht wrote in 2023 that it “may be the closest representation to date of actual
-snow-crystal formation”.</p>
+<h2>Constant attachment coefficient</h2>
+<p>If <var>α</var> were a constant, every equation of the model would be linear in <var>σ</var>. In air with ten times the
+supersaturation all parts of the crystal would then grow ten times faster, and it would pass through the same shapes. The
+first two crystals of Figure 3 consist of the same cells, frozen in the same order.</p>
+<p>Real crystals at −15 °C are plates in dry air and branched stars in moist air. So <var>α</var> must depend on
+<var>σ</var>, and the shapes alone are enough to prove it. With
+<var>α</var> = exp(−<var>σ</var><sub>0</sub>/<var>σ</var>) the crystal changes with the supersaturation.</p>
+<figure class="wide">
+<div id="linear"></div>
+<figcaption><b>Figure 3.</b> Two crystals with <var>α</var> = 0.2 on the sides and 0.05 on the faces, and two with the barriers
+for −15 °C.</figcaption>
+</figure>
+
+<h2>Changing conditions</h2>
+<p>A snow crystal falls through air of different temperatures. At −30 °C the model grows columns, and at −15 °C plates. When
+the column is moved from the one to the other, a plate grows on each end, since the ends reach into the moistest air. Such
+capped columns are found in real snow too.</p>
+<figure class="wide">
+<div id="changes"></div>
+<figcaption><b>Figure 4.</b> Crystals whose surroundings change once, when they are 26 to 32 µm in size.</figcaption>
+</figure>
+
+<h2>Limitations</h2>
+<p>The stars have no side branches. At −15 °C they keep plain petals even when they are 144 µm across and the
+supersaturation is 30%, where real ones are covered with branches. Plates lack the ridges that real ones often have, as the
+authors note.</p>
+<p>Nothing limits the sharpness of a tip except the size of the cells, so the result depends on it. With cells a third as
+wide, a star in air of 4% reaches the same width in half the time. The volume of a solid column changes by less than 2%.</p>
+<p>A cell only knows which of its neighbors are frozen, and cannot tell a wide facet from the rim of a thin plate. The
+explanation of plates and columns in section 5 depends on that difference. The barriers used here are those of narrow facets
+everywhere.</p>
+<p>Libbrecht (<a href="https://arxiv.org/abs/2306.13087">2023</a>) writes that the model “may be the closest representation
+to date of actual snow-crystal formation”.</p>
