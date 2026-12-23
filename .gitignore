@@ -7,3 +7,6 @@ __pycache__/
 /*.png
 /*/*.png
 !/assets/*.png
+
+# rendered videos and preview frames
+/videos/out/

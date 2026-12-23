@@ -1,0 +1,18 @@
+[package]
+name = "snowflake-videos"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "snowflake-videos"
+path = "src/main.rs"
+
+[dependencies]
+reiter = { path = "../simple-automaton" }
+packard = { path = "../packard-automaton" }
+dla = { path = "../dla" }
+cylinder = { path = "../cylindrical-automaton" }
+snowfake = { path = "../gravner-griffeath" }
+kelly_boyer = { path = "../kelly-boyer" }
+front = { path = "../front-tracking" }
+phase = { path = "../phase-field" }

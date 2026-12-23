@@ -10,6 +10,18 @@ members = [
     "kelly-boyer",
     "front-tracking",
     "phase-field",
+    "videos",
+]
+default-members = [
+    "simple-automaton",
+    "packard-automaton",
+    "dla",
+    "spherical-automaton",
+    "cylindrical-automaton",
+    "gravner-griffeath",
+    "kelly-boyer",
+    "front-tracking",
+    "phase-field",
 ]
 
 [workspace.package]

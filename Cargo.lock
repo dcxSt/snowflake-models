@@ -35,5 +35,19 @@ name = "snowfake"
 version = "0.1.0"
 
 [[package]]
+name = "snowflake-videos"
+version = "0.1.0"
+dependencies = [
+ "cylinder",
+ "dla",
+ "front",
+ "kelly_boyer",
+ "packard",
+ "phase",
+ "reiter",
+ "snowfake",
+]
+
+[[package]]
 name = "sphere"
 version = "0.1.0"
