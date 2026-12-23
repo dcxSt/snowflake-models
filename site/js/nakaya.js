@@ -131,9 +131,9 @@ export function nakaya(canvas, controls, picked) {
     return crystals.find(c => c.column === column && c.row === row) ?? null;
   };
   const say = () => {
-    if (!over?.time) { picked.textContent = 'Point at a crystal for its size and age.'; return }
+    if (!over?.time) { picked.textContent = 'Hover a crystal for dimensions and growth time; click to grow in 3D.'; return }
     const { cold, sigma, radius, height, time } = over;
-    picked.innerHTML = `−${cold} °C, <var>σ</var><sub>∞</sub> = ${percent(sigma)}: ${shape(radius, height)}, ${number(2 * radius * DX)} µm wide and ${number(2 * height * DX)} µm tall after ${duration(time)}.`;
+    picked.innerHTML = `−${cold} °C · <var>σ</var><sub>∞</sub> = ${percent(sigma)} · ${shape(radius, height)} (${number(2 * radius * DX)} × ${number(2 * height * DX)} µm) · <var>t</var> = ${duration(time)}`;
   };
   canvas.addEventListener('pointermove', event => { const next = find(event); if (next !== over) { over = next; say(); later() } });
   canvas.addEventListener('pointerleave', () => { over = null; say(); later() });

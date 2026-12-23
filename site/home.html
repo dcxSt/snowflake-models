@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Snowflake models</title>
-<meta name="description" content="Nine computer models of snow crystal growth, in Python and in Rust compiled to WebAssembly, running in the browser.">
+<meta name="description" content="Nine computational models of snow crystal growth, implemented in Python and in Rust compiled to WebAssembly.">
 <link rel="icon" href="icon.svg">
 <link rel="preload" href="fonts/text.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -12,92 +12,97 @@
 <script type="module" src="js/home.js"></script>
 </head>
 <body>
+<header>
+<a href="./" aria-current="page">Snowflake models</a>
+<nav aria-label="Sections">
+<a href="#growth">Growth</a>
+<a href="#nakaya">Nakaya diagram</a>
+<a href="#open">Open questions</a>
+<a href="$github">GitHub</a>
+</nav>
+</header>
+
 <main>
 <h1>Snowflake models</h1>
-<p>Nine computer models of snow crystal growth, each written once in Python, as short as possible, and once in
-Rust. The Rust versions are compiled to WebAssembly and run on these pages. The models range from automata that
-produce the right kind of pattern without much physics to ones that work in micrometers and seconds and use
-attachment rates measured on real ice. Most of the list comes from Chapter 5 of Kenneth Libbrecht’s <cite>Snow
-Crystals</cite> (<a href="https://arxiv.org/abs/1910.06389">preprint</a>). The code is on
-<a href="$github">GitHub</a>.</p>
+<p>Nine computational models of snow crystal growth, ordered from minimal cellular automata to continuum and
+physical-unit models. Each is implemented once as a short Python script and once in Rust compiled to WebAssembly for
+these pages. The sequence follows Chapter 5 of Kenneth Libbrecht’s <cite>Snow Crystals</cite>
+(<a href="https://arxiv.org/abs/1910.06389">preprint</a>).</p>
 
 <figure class="wide">
 <div id="models" class="plates" style="--columns: 3">
 $plates
 </div>
-<figcaption><b>Figure 1.</b> One crystal from each model. Ice that froze later is lighter.</figcaption>
+<figcaption><b>Figure 1.</b> Representative crystals from all nine models. Newer ice is lighter.</figcaption>
 </figure>
 
-<h2>How a snow crystal grows</h2>
-<p>A snow crystal grows by taking up water vapor from the air. Let <var>σ</var> be the supersaturation, the fraction
-by which the vapor exceeds its equilibrium value over ice. The vapor spreads so much faster than the crystal grows
-that it is always close to a steady state,</p>
-<math display="block"><msup><mo>∇</mo><mn>2</mn></msup><mi>σ</mi><mo>=</mo><mn>0</mn><mo>,</mo></math>
-<p>and the surface advances at the speed</p>
-<math display="block"><mi>v</mi><mo>=</mo><mi>α</mi><mspace width=".15em"/><msub><mi>v</mi><mtext>kin</mtext></msub><mspace width=".1em"/><msub><mi>σ</mi><mtext>surf</mtext></msub><mo>.</mo></math>
-<p>Here <var>σ</var><sub>surf</sub> is the supersaturation right at the surface, and <var>v</var><sub>kin</sub> follows
-from kinetic theory (208 µm/s at −15 °C). The attachment coefficient <var>α</var> is the fraction of the molecules
-hitting the surface that stay there. It is close to 1 on a rough surface. On a smooth facet a single molecule finds
-little to hold on to, and <var>α</var> can be below 0.01.</p>
-<p>Which of the two steps limits the growth depends on the size of the crystal. The crossover is at a radius of
-about <var>X</var><sub>0</sub>/<var>α</var>, where <var>X</var><sub>0</sub> is 0.145 µm in ordinary air. A crystal
-much smaller than that is limited by attachment. The slow facets then decide its shape, and it is a hexagonal prism.
-A much larger one is limited by diffusion. Its corners reach into moister air than the middle of its sides, so they
-grow ahead and reach further still. This is the Mullins–Sekerka instability, and it turns six corners into six
-arms.</p>
+<h2 id="growth">Growth physics</h2>
+<p>A snow crystal grows by deposition of water vapor from air. Let <var>σ</var> be the supersaturation, the fractional
+excess of vapor density over equilibrium with ice. Vapor diffusion is orders of magnitude faster than interface advance,
+so <var>σ</var> remains quasi-static:</p>
+<math display="block"><msup><mo>∇</mo><mn>2</mn></msup><mi>σ</mi><mo>=</mo><mn>0</mn><mo>.</mo></math>
+<p>At the surface, the normal growth velocity is</p>
+<math display="block"><mi>v</mi><mo>=</mo><mi>α</mi><mspace width=".15em"/><msub><mi>v</mi><mtext>kin</mtext></msub><mspace width=".1em"/><msub><mi>σ</mi><mtext>surf</mtext></msub><mo>,</mo></math>
+<p>where <var>σ</var><sub>surf</sub> is the local surface supersaturation and <var>v</var><sub>kin</sub> is the
+kinetic velocity (208 µm/s at −15 °C). The attachment coefficient <var>α</var> is the sticking probability of an
+incident molecule: near 1 on a rough surface, and below 0.01 on a molecularly smooth facet.</p>
+<p>The crossover between attachment-limited and diffusion-limited growth occurs near radius
+<var>R</var> ≈ <var>X</var><sub>0</sub>/<var>α</var>, with <var>X</var><sub>0</sub> = 0.145 µm in standard air.
+Much smaller crystals are attachment-limited: slow facets govern the habit and produce hexagonal prisms. Much larger
+crystals are diffusion-limited: protruding corners sample higher <var>σ</var>, grow faster, and amplify via the
+Mullins–Sekerka instability into six arms and side branches.</p>
 
 <figure class="wide">
 <div id="sticking"></div>
-<figcaption><b>Figure 2.</b> Flat crystals grown by <a href="front-tracking/">front tracking</a> in air at 5%
-supersaturation, with a line for every 6 µm of growth. The lower <var>α</var> is on the facets, the longer the sides
-stay straight.</figcaption>
+<figcaption><b>Figure 2.</b> Two-dimensional crystals grown by <a href="front-tracking/">front tracking</a> at
+<var>σ</var><sub>∞</sub> = 5%, contoured every 6 µm of advance. Lower facet <var>α</var> delays branching.</figcaption>
 </figure>
 
 <h2 id="nakaya">The Nakaya diagram</h2>
-<p>In 1936 Ukichiro Nakaya grew the first artificial snow crystal, and in the following years charted how the shape of
-snow crystals depends on temperature and supersaturation. As it gets colder, plates give way to columns near −4 °C, columns to
-plates near −10 °C, and plates to columns again near −22 °C. Moister air makes the shapes more elaborate, with hollow
-columns, split plates and branches, but hardly changes this sequence.</p>
-<p>A crystal becomes a plate if its two hexagonal faces (the basal facets) are slower than its six sides (the prism
-facets), and a column if the sides are slower. On a facet, growth has to wait until a few molecules meet and start a
-new layer, which gives</p>
-<math display="block"><mi>α</mi><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><msub><mi>σ</mi><mn>0</mn></msub><mo>/</mo><msub><mi>σ</mi><mtext>surf</mtext></msub></mrow></msup></math>
-<p>with a nucleation barrier <var>σ</var><sub>0</sub> that depends on the temperature and on the kind of facet. Libbrecht
-and Rickerby (<a href="https://doi.org/10.1016/j.jcrysgro.2013.04.037">2013</a>) measured both barriers on wide facets.
-The two curves cross only once, so they predict a single change from plates to columns, and columns at −15 °C, where
-the thinnest plates grow. Libbrecht’s explanation is that the barrier is much lower on very narrow facets, such as
-the rim of a thin plate, near the temperature at which that kind of facet starts to premelt. This is about −4 °C for
-basal and −14 °C for prism facets.</p>
+<p>Ukichiro Nakaya grew the first laboratory snow crystal in 1936 and mapped crystal habit against temperature and
+supersaturation. Cooling from 0 °C yields plates, columns below −4 °C, plates below −10 °C, and columns again below
+−22 °C. Higher supersaturation produces hollow columns, split plates, and dendrites without altering these transitions.</p>
+<p>Plates form when basal faces grow slower than prism faces; columns form when prism faces are slower. On a smooth
+facet, growth requires two-dimensional nucleation of new molecular layers, giving</p>
+<math display="block"><mi>α</mi><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><msub><mi>σ</mi><mn>0</mn></msub><mo>/</mo><msub><mi>σ</mi><mtext>surf</mtext></msub></mrow></msup><mo>,</mo></math>
+<p>with a temperature-dependent barrier <var>σ</var><sub>0</sub>. Measurements on wide facets
+(<a href="https://doi.org/10.1016/j.jcrysgro.2013.04.037">Libbrecht and Rickerby 2013</a>) cross only once, near
+−8 °C, predicting columns at −15 °C where thin plates grow. Libbrecht attributes the extra transitions to depressed
+nucleation barriers on very narrow facets (such as a thin plate rim) near each facet’s surface-premelting onset
+(about −4 °C basal, −14 °C prism).</p>
 
 <figure class="wide">
-<canvas id="nakaya-plate" style="cursor: pointer" role="img" aria-label="Cross sections of small crystals by temperature and supersaturation. With the barriers for narrow facets there are plates, columns, plates and columns as it gets colder, as in the lab. With those for wide facets there are only plates and then columns."></canvas>
+<canvas id="nakaya-plate" style="cursor: pointer" role="img" aria-label="Cross sections of small crystals by temperature and supersaturation. With narrow-facet barriers, plates and columns alternate four times with decreasing temperature as in experiment; with wide-facet barriers, only one transition occurs."></canvas>
 <div id="nakaya-controls" class="controls"></div>
 <p id="nakaya-said" class="said"></p>
-<figcaption><b>Figure 3.</b> Cross sections of crystals from the <a href="cylindrical-automaton/">cylindrical
-automaton</a>, grown until they are 24 µm across. The rows are supersaturations, and the dashed line is the humidity
-inside a cloud of water droplets. Click on a crystal to grow it in three dimensions.</figcaption>
+<figcaption><b>Figure 3.</b> Cross sections from the <a href="cylindrical-automaton/">cylindrical automaton</a> grown to
+24 µm diameter. Rows are supersaturation; the dashed curve is water saturation. Click any crystal to grow it in 3D.</figcaption>
 </figure>
 
-<p>With the barriers for narrow facets the model gives the four regions in the right order. That alone does not prove
-the explanation. The dips in the barriers were first put where they would reproduce the diagram and only measured
-afterwards, and the model applies them to every facet, however wide. Libbrecht
-(<a href="https://arxiv.org/abs/2306.13087">2023</a>) calls the physical assumptions “somewhat speculative” and the
-effect itself “the only viable option currently available”.</p>
+<p>Narrow-facet barriers reproduce all four habit regions in order, though the dips were introduced to match the diagram
+before being measured, and the model applies them regardless of facet width. Libbrecht
+(<a href="https://arxiv.org/abs/2306.13087">2023</a>) describes the mechanism as “somewhat speculative” yet “the only
+viable option currently available”.</p>
 
-<h2>Open questions</h2>
-<p>Nobody can calculate <var>α</var> yet from the way water molecules behave at an ice surface. It is also not known
-whether any of the three-dimensional models reproduces real crystals quantitatively. Libbrecht’s 2023 paper lists 206
-crystals grown in the lab, each with its temperature, supersaturation and growth time, and these would make a good
-test.</p>
+<h2 id="open">Open questions</h2>
+<p>No first-principles calculation predicts <var>α</var> from molecular dynamics at the ice–vapor interface, and no
+three-dimensional model has yet been quantitatively benchmarked against laboratory crystals. Libbrecht’s 2023 dataset of
+206 crystals with measured temperature, supersaturation, and growth time provides a direct test.</p>
 
-<h2>Running the code</h2>
+<h2>Running locally</h2>
 <pre><code>git clone $github
 cd snowflake-models
 pip install numpy matplotlib
 python simple-automaton/reiter.py</code></pre>
-<p>Each Python script takes between 1 and 25 seconds and saves a picture. The Rust versions have no dependencies.
-<code>cargo test --release</code> checks them against exact solutions and published results, and
-<code>python site/build.py --serve</code> builds these pages.</p>
+<p>Each Python script runs in 1–25 s and writes a figure. The Rust implementations have no dependencies:
+<code>cargo test --release</code> verifies them against analytical and published results, and
+<code>python site/build.py --serve</code> serves these pages locally.</p>
 </main>
+
+<footer>
+<span>Kenneth Libbrecht, <cite>Snow Crystals</cite> (2021)</span>
+<span><a href="$github">Source on GitHub</a></span>
+<span><a href="simple-automaton/">1. Reiter’s automaton →</a></span>
+</footer>
 </body>
 </html>

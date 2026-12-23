@@ -1,135 +1,72 @@
-# Simple automaton
+# 1. Reiter's automaton
 
 ### Inspiration
 John Conway, prof. Lin, nature and Cordelia, who loved nature more than anyone.
 
-<img src="img/snowflake_pngs_alpha=2.43_beta=0.35_gamma=0.001/snowflake_alph2.43_beta0.35_gamma0.001_n300.gif" width="410" alt="A six-armed flake with short side branches growing from one frozen cell"> <img src="img/snowflake_pngs_alpha=2.43_beta=0.45_gamma=0.003/snowflake_alpha=2.43_beta=0.45_gamma=0.003.gif" width="410" alt="A broader, more solid six-armed flake growing from one frozen cell">
+[Interactive version](https://dcxst.github.io/snowflake-models/simple-automaton/) ·
+[`reiter.py`](reiter.py) (32 lines) · [`snowflake_gen.py`](snowflake_gen.py) · [`reiter.rs`](reiter.rs)
 
-*Left: α = 2.43, β = 0.35, γ = 0.001. Right: the same α with β = 0.45, γ = 0.003.*
+<img src="img/snowflake_pngs_alpha=2.43_beta=0.35_gamma=0.001/snowflake_alph2.43_beta0.35_gamma0.001_n300.gif" width="400" alt="Dendrite grown with alpha=2.43, beta=0.35, gamma=0.001"> <img src="img/snowflake_pngs_alpha=2.43_beta=0.45_gamma=0.003/snowflake_alpha=2.43_beta=0.45_gamma=0.003.gif" width="400" alt="Plate-like dendrite grown with alpha=2.43, beta=0.45, gamma=0.003">
 
-The arms, the side branches and the black halo of dried-out air all come from one short
-rule with three numbers in it. Clifford Reiter published it in 2005 as
-[*A local cellular model for snow crystal growth*](https://patarnott.com/pdf/SnowCrystalGrowth.pdf).
+*Left: $\alpha = 2.43, \beta = 0.35, \gamma = 0.001$. Right: $\alpha = 2.43, \beta = 0.45, \gamma = 0.003$.*
 
-## Grow one
+Clifford Reiter's 2D cellular automaton ([2005](https://patarnott.com/pdf/SnowCrystalGrowth.pdf)) produces
+dendrites, sectored plates, and vapor depletion halos from a three-parameter hexagonal grid rule.
 
-**[In your browser](https://dcxst.github.io/snowflake-models/simple-automaton/)**, where you can breathe on it, or here:
+## Update rule
 
-```sh
-pip install numpy matplotlib
-python snowflake_gen.py
-```
+Each cell stores a scalar water mass $u$; cells with $u \ge 1$ are ice. A single seed cell starts at $u = 1$ in a
+uniform background $u = \beta$. A cell is *receptive* if it is ice or adjacent to ice. Each step:
 
-Change `alpha`, `beta`, `gamma` and the frame size `n` at the bottom of the script to
-grow a different flake. It saves a picture every 50 steps, and takes a few minutes.
-
-[`reiter.py`](reiter.py) is the same rule in 32 lines and 2 seconds, because it lets NumPy run the
-loops. The two agree to within 0.0002 in every cell of the flake. [`reiter.rs`](reiter.rs) is the
-version behind the website.
-
-## The rule
-
-Every cell of a hexagonal grid holds some water, and a cell with 1 or more is ice. Start
-with a single frozen cell in air where every other cell holds β. Then, at every step:
-
-1. **Collect.** Cells that are ice or touch ice hold on to everything they have and gain a
-   little extra, γ. Reiter calls these *receptive*.
-2. **Spread.** Water in all the other cells is vapor, and evens out with the six
-   neighbors:
+1. **Receptive cells** retain their water and gain constant out-of-plane vapor $\gamma$.
+2. **Non-receptive cells** diffuse with their six neighbors (treating receptive neighbors as zero):
 
 ```math
-u \leftarrow u + \frac{\alpha}{12} \left( \sum_{\text{6 neighbors}} u_\text{nb} - 6u \right)
+u \leftarrow u + \frac{\alpha}{12}\left(\sum_{\text{6 nb}} u_\text{nb} - 6u\right)
 ```
 
-Vapor that spreads into a receptive cell is trapped there. When that cell reaches 1, it
-freezes, and the cells around it become receptive in turn.
+Vapor diffusing into a receptive cell is added to its stored mass. At $\alpha = 2.44, \beta = 0.35, \gamma = 0.001$,
+each neighbor of the seed has three vapor neighbors, rises from $0.35$ to $0.564$ on step 1, and freezes on step 5.
 
-You can do the first step by hand. With the default numbers (α = 2.44, β = 0.35,
-γ = 0.001), a cell beside the seed starts at 0.35, gains 0.001, and receives
-2.44/12 × 0.35 = 0.071 from each of the three neighbors that hold vapor. That makes 0.564.
-It then climbs through 0.71, 0.84 and 0.96 to 1.07, so the first ring freezes on step 5.
+## Parameter map and dynamics
 
-## Why it grows arms
+Around a hexagonal ice cluster, a receptive cell on a flat side touches two vapor cells whereas a corner cell
+touches three, receiving 50% more vapor from the outset and triggering branching.
 
-Count neighbors around a solid hexagon of ice. A receptive cell along a flat side touches
-two cells of free vapor. One just off a corner touches three. So the corners collect 50%
-more, starting with the very first step. They freeze sooner, stick out into fresher air,
-and collect more still. This is the same
-[runaway](../README.md#how-a-snowflake-grows) that gives real snowflakes their arms.
+<img src="img/parameter_map.png" width="820" alt="35 simulated crystals across beta and gamma at alpha=2.44">
 
-## A map of the flakes
+*$\alpha = 2.44$, $601 \times 601$ grid, stopped at arm length 160 cells. Newer ice is lighter.*
 
-<img src="img/parameter_map.png" width="830" alt="A grid of 35 simulated flakes. With no vapor in the air they are all solid hexagons. Toward more vapor they turn into stars, then ferns, then sectored plates, then lacy discs. Adding more water at the surface fills in the gaps between the arms.">
+- **$\beta$ (ambient vapor):** at $\beta = 0$, growth is driven purely by $\gamma$ and yields solid hexagons
+  adding one ring every $1/\gamma$ steps. Increasing $\beta$ transitions from stars to ferns to lacy plates.
+- **$\gamma$ (background flux):** fills bays uniformly; at $\beta = 0.35$, area fill rises from 13% ($\gamma = 0$)
+  to 66% at the top row.
+- **$\alpha$ (diffusivity):** explicit Euler stability requires $\alpha < 8/3 \approx 2.67$. Above $8/3$, the
+  shortest-wavelength mode amplifies by $1 - 3\alpha/4 < -1$, causing checkerboard oscillations and spontaneous
+  freezing away from the crystal:
 
-*All with α = 2.44, on a 601×601 grid, stopped when an arm is 160 cells long, and drawn on
-true hexagons. Lighter ice froze later. The default flake is in the 0.35 column and the
-0.001 row.*
+<img src="random_pictures/snowflake_alpha=2.73_beta=0.35_gamma=0.001_iter=999_n=85.png" width="360" alt="Numerical instability at alpha=2.73 with checkerboard vapor and detached ice">
 
-- **β is what the arms compete for.** With no vapor in the air (left column) there is
-  nothing to win by sticking out, so every flake is a perfect hexagon that adds one ring
-  every 1/γ steps.
-- **γ fills in the gaps.** It stands for water arriving from above and below the plane, and
-  corners and hollows get the same amount. In the 0.35 column, the flake covers 13% of its
-  hexagon with no γ and 66% at the top.
-- **α is how fast vapor spreads**, and it has a hard limit at 8/3 ≈ 2.67. Beyond that the
-  averaging overshoots, so a ripple in the vapor comes back stronger at every step, until
-  ice starts to freeze out of thin air. An old run at α = 2.73 caught it in the act, with
-  checkered vapor at the edges and pieces of ice that never touched the crystal:
+- **Quantized tip speed:** because excess mass past $u = 1$ is not redistributed, freezing time per tip cell rounds
+  up to an integer step count (e.g., 13 steps/cell across $\beta \in [0.344, 0.354]$), saturating at 1 cell/step for
+  $\beta \gtrsim 0.72$ (the Packard regime). Real dendrite tip speed scales continuously with $\sigma_\infty$.
 
-<img src="random_pictures/snowflake_alpha=2.73_beta=0.35_gamma=0.001_iter=999_n=85.png" width="380" alt="A run at alpha 2.73. The vapor near the left and right edges has broken into a checkerboard, and separate pieces of ice surround the central star.">
+## Limitations
 
-## The arms keep perfect time
-
-With the default numbers, once an arm is a dozen cells long, every new cell at its tip
-takes 13 steps to freeze. That isn't an average. It is 13 every single time, and it stays
-13 for any β from about 0.344 to 0.354.
-
-The reason is that a cell never hands on its leftovers. Whatever it collects past 1 stays
-put, so each new cell starts from the same position as the last one did, and any fraction
-of a step is rounded up. An arm can grow at 1/13 of a cell per step, or at 1/12, but at
-nothing in between.
-
-From β ≈ 0.72 upward it takes 1 step per cell, which is as fast as anything can move on
-this grid. More vapor can't speed the arm up any further, so the grid itself starts to
-shape the flake, and it begins to look like [Packard's automaton](../packard-automaton),
-as the 0.9 column shows. Gravner and Griffeath call this the *Packard regime*.
-
-Real arms have no such limit. Their speed goes up
-[in proportion to the supersaturation](https://arxiv.org/abs/1910.06389).
-
-## Where it parts ways with ice
-
-- **Every surface is equally sticky.** A cell on a smooth facet collects just as well as one
-  on a rough corner. On real ice, facets can be 100 times slower, and that is what
-  [the whole puzzle](../README.md#the-puzzle-in-libbrechts-papers) turns on.
-- **The air is far too thick.** Here vapor (0.35) is only about three times thinner than
-  ice (1). In real air it is about a million times thinner.
-- **It is flat.** Libbrecht points out that a model like this really describes an infinitely
-  long bar with a snowflake-shaped cross section.
-
-Even so, Gravner and Griffeath, who built the
-[next model up](../gravner-griffeath), wrote that it does "a remarkably good job of
+Attachment is isotropic (no slow facets), the vapor-to-ice density ratio is $O(1)$ rather than $10^{-6}$, and the
+2D domain represents an infinite bar. Still, Gravner and Griffeath note that it does "a remarkably good job of
 emulating stellar dendrites."
 
-## Quirks of this code
+## Running
 
-- Flakes come out about 15% too tall, because a hexagonal grid is drawn on square pixels.
-- The edges wrap around, so vapor that leaves on the left comes back on the right. Reiter
-  holds the edges at β instead. It makes no difference until the halo gets there.
-- Running it twice with the same numbers stops with `FileExistsError`. Move or delete the
-  old output folder first.
-- It is slow only because of the Python loops. The same loops compiled with Numba take
-  under a second for 1000 steps, and give the same flake down to the last bit.
+```sh
+python reiter.py          # vectorized NumPy version (~2 s)
+python snowflake_gen.py   # original loop implementation (saves every 50 steps)
+```
 
-## Things to try
-
-- Set β to 0 and γ to 0.01, and predict when the tenth ring freezes before you run it.
-- Look for the β where 13 steps per cell becomes 12.
-- Raise or lower all the vapor halfway through, the way a real flake falls from one kind of
-  air into another.
-- Imitate a slow facet by letting cells with exactly two frozen neighbors collect only a
-  quarter as much. You might expect a hexagon. With the default numbers you get six bare,
-  smooth-sided spikes. Why don't the slow sides win?
+`reiter.py` and `snowflake_gen.py` agree within $2\times 10^{-4}$ per cell. Notes on `snowflake_gen.py`: square
+pixels stretch hexagonal output vertically by ~15%, boundaries are periodic, and rerunning with identical parameters
+raises `FileExistsError` if the output directory exists.
 
 <details>
 <summary><b>Original notes on Reiter's paper</b></summary>

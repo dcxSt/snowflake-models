@@ -26,7 +26,7 @@ const film = new Film(plate, {
     wide = film.done || !film.playing ? step : wide + (step + 1 - wide) * 0.25; // zoom out smoothly
     crystal.draw(plate, step, { scale: Math.min(plate.width / (2 * wide + 3.2), plate.width / 9) });
     if (film.playing && !film.done) film.changed = true;
-    find('said').textContent = `Step ${step}. ${number(crystal.count[step])} cells are frozen, ${number(100 * crystal.density(step))}% of the hexagon around them.`;
+    find('said').textContent = `Step ${step} · ${number(crystal.count[step])} frozen cells · ${number(100 * crystal.density(step))}% of bounding hexagon`;
     chart.dots = [{ x: step, y: crystal.density(step), style: 1 }];
     chart.draw();
   },

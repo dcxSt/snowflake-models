@@ -1,64 +1,58 @@
-<p>A phase-field model describes the crystal by a number <var>φ</var> at every point in space. It is +1 in ice and −1 in
-vapor, and changes smoothly from one to the other over a few cells. The surface is where <var>φ</var> = 0. It does not have
-to be tracked, and branches that touch merge without any extra rule. Demange, Zapolsky, Patte and Brunel
-(<a href="https://doi.org/10.1038/s41524-017-0015-1">2017</a>, <a href="https://arxiv.org/abs/1611.03394">preprint</a>) grew
-fifteen types of snow crystals in three dimensions this way. The model on this page is a two-dimensional version of
-theirs.</p>
+<p>Phase-field models represent the crystal implicitly by a continuous order parameter <var>φ</var> (+1 in ice, −1 in
+vapor) varying smoothly across a diffuse interface centered at <var>φ</var> = 0. No interface tracking is required, and
+colliding branches merge automatically. Demange, Zapolsky, Patte, and Brunel
+(<a href="https://doi.org/10.1038/s41524-017-0015-1">2017</a>, <a href="https://arxiv.org/abs/1611.03394">preprint</a>)
+reproduced fifteen 3D snow crystal morphologies this way; this page implements a two-dimensional reduction.</p>
 
 <figure class="main">
-<canvas class="square" id="plate" role="img" aria-label="A six-armed crystal with sharp corners."></canvas>
+<canvas class="square" id="plate" role="img" aria-label="Six-armed faceted crystal grown by phase-field equations."></canvas>
 <p class="said" id="said"></p>
-<figcaption><b>Figure 1.</b> A crystal in moist air. The shading shows when the ice froze, as if it sloped down toward the
-newest part.</figcaption>
+<figcaption><b>Figure 1.</b> 2D phase-field growth. Relief shading reflects freezing time.</figcaption>
 <div class="controls" id="panel"></div>
 </figure>
 
-<h2>Equations</h2>
+<h2>Governing equations</h2>
 <figure class="margin">
 <div id="profile"></div>
-<figcaption><b>Figure 2.</b> The surface at the tip of an arm in Figure 1. The dots are cells, and the solid line is the
-exact profile of a surface at rest.</figcaption>
+<figcaption><b>Figure 2.</b> Interface profile across an arm tip in Figure 1 (dots: grid cells; solid curve: exact
+equilibrium tanh profile).</figcaption>
 </figure>
-<p>The second field is the supersaturation <var>u</var>. In units of the thickness of the surface and the response time of
-<var>φ</var>,</p>
+<p>Coupling <var>φ</var> to dimensionless supersaturation <var>u</var> in units of interface width and relaxation time
+gives</p>
 <div class="equation"><math displaystyle="true"><msup><mi>γ</mi><mn>2</mn></msup><mfrac><mrow><mo>∂</mo><mi>φ</mi></mrow><mrow><mo>∂</mo><mi>t</mi></mrow></mfrac><mo>=</mo><mi>φ</mi><mo>−</mo><msup><mi>φ</mi><mn>3</mn></msup><mo>+</mo><mi>λ</mi><mi>u</mi><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>φ</mi><mn>2</mn></msup><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></math><math displaystyle="true"><mo form="infix">+</mo><mo>∇</mo><mo>⋅</mo><mrow><mo stretchy="false">(</mo><msup><mi>γ</mi><mn>2</mn></msup><mo>∇</mo><mi>φ</mi><mo stretchy="false">)</mo></mrow><mo>,</mo></math></div>
 <math display="block"><mfrac><mrow><mo>∂</mo><mi>u</mi></mrow><mrow><mo>∂</mo><mi>t</mi></mrow></mfrac><mo>=</mo><mi>D</mi><mspace width=".15em"/><mo>∇</mo><mo>⋅</mo><mrow><mo stretchy="false">(</mo><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>φ</mi><mo stretchy="false">)</mo></mrow><mo>∇</mo><mi>u</mi><mo stretchy="false">)</mo></mrow><mo>−</mo><mfrac><mi>L</mi><mn>2</mn></mfrac><mfrac><mrow><mo>∂</mo><mi>φ</mi></mrow><mrow><mo>∂</mo><mi>t</mi></mrow></mfrac><mo>.</mo></math>
-<p>The terms <var>φ</var> − <var>φ</var><sup>3</sup> hold <var>φ</var> at −1 or +1. The next one favors ice where
-<var>u</var> &gt; 0, and the last one smooths the surface, whose energy is <var>γ</var>. If <var>γ</var> depends on the
-direction, there are two more terms, which are left out here. In the second equation the factor 1 − <var>φ</var> keeps the
-vapor out of the ice, and <var>L</var> measures how much denser ice is than vapor.</p>
-<p>A flat surface at rest has the profile <var>φ</var> = tanh(<var>x</var>/√2). It hardly changes when the surface
-moves. The program uses <var>λ</var> = 3 and <var>D</var> = 1.9.</p>
+<p>Here <var>φ</var> − <var>φ</var><sup>3</sup> enforces the two bulk phases, <var>λu</var> drives freezing for
+<var>u</var> &gt; 0, and <var>γ</var> sets surface energy (orientation-derivative cross terms omitted). In the vapor
+equation, 1 − <var>φ</var> suppresses diffusion inside ice and <var>L</var> sets the ice-to-vapor density ratio. A
+stationary planar interface has profile <var>φ</var> = tanh(<var>x</var>/√2). The simulation sets <var>λ</var> = 3 and
+<var>D</var> = 1.9.</p>
 
-<h2>Corners</h2>
-<p>The six directions of the crystal come from the surface energy</p>
+<h2>Anisotropy and sharp corners</h2>
+<p>Sixfold symmetry enters through anisotropic surface energy</p>
 <math display="block"><mi>γ</mi><mrow><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mn>1</mn><mo>+</mo><mi>ε</mi><mspace width=".15em"/><mi>cos</mi><mspace width=".15em"/><mn>6</mn><mi>θ</mi><mo>.</mo></math>
-<p>A surface can only face the direction <var>θ</var> if the stiffness <var>γ</var> + <var>γ</var>″ =
-1 − 35 <var>ε</var> cos 6<var>θ</var> is positive there. Otherwise it can lower its energy by folding up. When <var>ε</var>
-exceeds 1/35, or 2.9%, some directions are missing on the crystal, and there is a corner in their place.</p>
+<p>An orientation <var>θ</var> is thermodynamically stable only when its surface stiffness
+<var>γ</var> + <var>γ</var>″ = 1 − 35<var>ε</var> cos 6<var>θ</var> is positive. Past <var>ε</var> = 1/35 ≈ 0.029,
+unstable orientations are excluded from the equilibrium Wulff shape and replaced by sharp corners (Figure 3). At
+<var>ε</var> = 0, the square grid imposes fourfold anisotropy; <var>ε</var> = 0.02 already restores sixfold symmetry.</p>
 <figure class="wide">
 <div id="corners"></div>
-<figcaption><b>Figure 3.</b> Top: the shapes with the lowest surface energy for a given amount of ice. Bottom: crystals grown
-with the same <var>ε</var>. Click on one of these to load its settings into Figure 1.</figcaption>
+<figcaption><b>Figure 3.</b> Top: equilibrium Wulff shapes. Bottom: grown crystals at matching <var>ε</var>. Click any
+grown plate to load into Figure 1.</figcaption>
 </figure>
-<p>The crystal grown with <var>ε</var> = 0 is not round, because the square grid itself has four preferred directions. An
-<var>ε</var> of 0.02 is enough to hide them.</p>
 
-<h2>Surface energy or attachment</h2>
-<p>Real ice has facets because molecules attach to them slowly. In the model of Demange et al. this effect “is lost”, as they
-write, and the facets come from a surface energy with <var>ε</var> = 0.2, which is 50% higher in some
-directions than in others. On real ice it hardly varies, according to Libbrecht and Walkling
-(<a href="https://arxiv.org/abs/2306.04042">2023</a>).</p>
-<p>The equations also work the other way around, with <var>γ</var> = 1 and a <var>φ</var> that responds 20 times more slowly
-where the surface is a facet. This corresponds to a small <var>α</var>. Both versions grow hexagonal plates in dry air and
-begin to branch in moist air. The shapes alone therefore do not show which of the two effects makes the facets of ice.</p>
+<h2>Surface energy versus kinetic anisotropy</h2>
+<p>In Demange et al. (2017), attachment-rate anisotropy “is lost” due to the artificially low density ratio, so facets
+are produced by surface-energy anisotropy <var>ε</var> = 0.2 (a 50% directional variation), whereas real ice surface
+energy is nearly isotropic (<a href="https://arxiv.org/abs/2306.04042">Libbrecht and Walkling 2023</a>). Setting
+<var>γ</var> = 1 and instead slowing the kinetic relaxation of <var>φ</var> by 20× along facet normals yields equally
+faceted hexagons in dry air and branched stars in moist air (Figure 4), showing that morphology alone does not
+distinguish the two mechanisms.</p>
 <figure class="wide">
 <div id="causes"></div>
-<figcaption><b>Figure 4.</b> Facets from surface energy and from slow attachment, each in dry and in moist
-air.</figcaption>
+<figcaption><b>Figure 4.</b> Facets from surface energy versus kinetic anisotropy in dry and moist air.</figcaption>
 </figure>
 
 <h2>Limitations</h2>
-<p>The ice is only a few times denser than the vapor. In reality the factor is about a million, and the crystal grows too
-slowly for this method. The surface is six cells thick on arms that are 160 cells long, while on a real
-crystal it is a few molecules. The simplest crystals, which grow in very dry air, are out of reach.</p>
+<p>Computational cost restricts the ice-to-vapor density ratio <var>L</var> to O(1) instead of ~10<sup>6</sup>, and the
+diffuse interface spans ~6 cells on 160-cell arms rather than a few molecular diameters, placing low-supersaturation
+equilibrium crystals out of reach.</p>

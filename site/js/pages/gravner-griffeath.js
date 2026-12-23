@@ -21,7 +21,7 @@ const film = new Film(plate, {
     plate.clean();
     flake.draw(plate, table.turn(), { zoom: table.zoom, cut: table.cut, last: film.done || !film.playing });
     if (flake.restless) film.changed = true;
-    find('said').textContent = `Step ${number(flake.time)}: ${2 * flake.radius + 1} cells across and ${flake.thickness} thick.`;
+    find('said').textContent = `Step ${number(flake.time)} · ${2 * flake.radius + 1} cells across · ${flake.thickness} layers thick`;
   },
 });
 

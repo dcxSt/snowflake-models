@@ -1,59 +1,51 @@
-<p>Norman Packard’s rule from 1984 leaves out the vapor altogether. A cell freezes if exactly one of its six neighbors
-is ice, and ice never melts. The reasoning was that growth favors tips. A cell with one frozen neighbor lies just off a
-tip, while a cell with two lies along an edge and stays empty.</p>
+<p>Norman Packard’s 1984 cellular automaton omits vapor transport entirely. On a hexagonal lattice, an unfrozen cell
+freezes if exactly one of its six neighbors is ice; frozen cells never melt. The rule captures tip-favored growth
+geometrically: a cell ahead of a tip has one frozen neighbor, while a cell along an edge has two and remains empty.</p>
 
 <figure class="main">
-<canvas class="square" id="plate" role="img" aria-label="A crystal of hexagonal cells growing step by step. At some steps its outline is a complete hexagon, at others it looks like a Koch snowflake."></canvas>
+<canvas class="square" id="plate" role="img" aria-label="Hexagonal lattice automaton alternating between complete hexagonal envelopes and Koch-like branched outlines."></canvas>
 <p class="said" id="said"></p>
-<figcaption><b>Figure 1.</b> Packard’s crystal after up to 170 steps. The boxes choose with how many frozen neighbors
-a cell freezes. If two are allowed as well as one, the edges fill in and the crystal is a solid hexagon.</figcaption>
+<figcaption><b>Figure 1.</b> Growth up to 170 steps. Checkboxes select the frozen-neighbor counts that trigger freezing;
+including 2 fills every edge into a solid hexagon.</figcaption>
 <div class="controls" id="panel"></div>
 </figure>
 
-<h2>Powers of two</h2>
+<h2>Power-of-two periodicity</h2>
 <figure class="margin">
 <div id="density"></div>
-<figcaption><b>Figure 2.</b> Fraction of the hexagon with a radius of <var>n</var> cells that is frozen after step
-<var>n</var>.</figcaption>
+<figcaption><b>Figure 2.</b> Frozen fraction of the bounding radius-<var>n</var> hexagon at step <var>n</var>.</figcaption>
 </figure>
-<p>After 1, 3, 7, 15, 31, … steps, always one less than a power of two, the outline of the crystal is a complete
-hexagon, of which about 64% is ice (Figure 2). In the next step only the six cells off its corners freeze, and growth
-starts again from there. Figure 3 shows one such cycle. A third of the way through it the outline approaches a Koch
-snowflake, and only half of the surrounding hexagon is frozen.</p>
-<p>The number of frozen cells, 1, 7, 13, 31, 37, 55, 85, …, is sequence <a href="https://oeis.org/A151723">A151723</a>
-in the OEIS. The entry refers to a paper by Stanislaw Ulam from 1962, twenty years before Packard, and adds: “It would be
-nice to find a recurrence for this sequence!”</p>
+<p>At steps <var>n</var> = 2<sup><var>k</var></sup> − 1 (1, 3, 7, 15, 31, …), the crystal outline closes into a
+complete hexagon whose frozen density is about 64% (Figure 2). On the next step only the six corner cells freeze,
+restarting the cycle. One third of the way through each cycle the outline resembles a Koch snowflake and the density
+dips near 50% (Figure 3).</p>
+<p>The frozen-cell counts 1, 7, 13, 31, 37, 55, 85, … form <a href="https://oeis.org/A151723">OEIS A151723</a>, first
+studied by Stanislaw Ulam in 1962.</p>
 
 <figure class="wide">
 <div id="cycle"></div>
-<figcaption><b>Figure 3.</b> One cycle, from one hexagon to the next, all at the same scale.</figcaption>
+<figcaption><b>Figure 3.</b> One doubling cycle from step 63 to step 127 at fixed scale.</figcaption>
 </figure>
 
 <h2>The sixteen rules</h2>
-<p>If a cell always freezes with one neighbor and never with two, there are sixteen ways to choose what happens with
-three, four, five or six. Stephen Wolfram showed one of these crystals in <cite>Scientific American</cite> in 1984 and
-wrote that “the only practical way to generate the pattern is by computer simulation”. In 2006 Janko Gravner and David
-Griffeath (<a href="https://www.math.ucdavis.edu/~gravner/hl.pdf">PDF</a>) proved that each rule fills a fixed fraction
-of the plane, whatever finite seed it starts from. For eight of the rules they found the fraction exactly, and for the
-others they give bounds.</p>
+<p>Fixing freezing on 1 neighbor and prohibiting it on 2 leaves 2<sup>4</sup> = 16 choices for 3, 4, 5, and 6 neighbors.
+Stephen Wolfram featured one rule in <cite>Scientific American</cite> (1984), remarking that “the only practical way to
+generate the pattern is by computer simulation”. Gravner and Griffeath
+(<a href="https://www.math.ucdavis.edu/~gravner/hl.pdf">2006</a>) proved that every rule converges to a definite
+asymptotic density independent of the finite seed, computing exact values for eight rules and bounds for the rest.</p>
 
 <figure class="wide">
 <div id="rules"></div>
-<figcaption><b>Figure 4.</b> All sixteen rules after 42 steps. The numbers under each plate are the counts of frozen
-neighbors with which a cell freezes, and the fraction of the plane that is frozen in the end. Click on a plate to load
-its rule into Figure 1.</figcaption>
+<figcaption><b>Figure 4.</b> All 16 rules at step 42, labeled by freezing-neighbor set and asymptotic density. Click
+any plate to load it into Figure 1.</figcaption>
 </figure>
 
-<p>Allowing more cells to freeze does not always give a denser crystal. Rule 1 4 fills 0.969 of the plane, but if cells
-may also freeze with three neighbors, this drops to 21/22 or 0.955. Another odd case is 1 4 5 6. Grown from a single
-cell it looks solid at any size a screen can show, but the proof shows that it leaves holes. The first of them forms
-when the crystal is more than 2<sup>30</sup> cells across.</p>
+<p>Asymptotic density is non-monotonic in the rule set: rule <code>1 4</code> reaches density 0.969, whereas adding 3
+(<code>1 3 4</code>) lowers it to 21/22 ≈ 0.955. Rule <code>1 4 5 6</code> appears solid from a single seed at any
+renderable scale, yet Gravner and Griffeath proved that holes eventually appear past diameter 2<sup>30</sup> cells.</p>
 
-<h2>Compared with snow crystals</h2>
-<p>Gravner and Griffeath (<a href="https://doi.org/10.1016/j.physd.2007.09.008">2008</a>) also explain why these
-crystals are not good models of snowflakes. A snow crystal does not branch at all until it is about a micrometer across.
-Branching then begins when the middle of a facet falls behind, whereas here six new branches start from the corners of a
-complete hexagon. And the main arms of a snow crystal outrun its side branches, so that the outline does not keep closing
-up into a hexagon. What the rule lacks is the vapor. A real corner
-grows faster because it reaches air that has not been drained yet, as it does in
-<a href="../simple-automaton/">Reiter’s automaton</a>.</p>
+<h2>Limitations</h2>
+<p>As Gravner and Griffeath (<a href="https://doi.org/10.1016/j.physd.2007.09.008">2008</a>) note, real snow crystals
+do not branch below ~1 µm, initiate branching at lagging facet centers rather than corners of a closed hexagon, and have
+primary arms that outrun side branches instead of periodically closing into a hexagon. Without a diffusing vapor field,
+non-local screening is absent (<a href="../simple-automaton/">section 1</a>).</p>

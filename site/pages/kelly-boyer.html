@@ -1,62 +1,57 @@
 <p>James Kelly and Everett Boyer (<a href="https://doi.org/10.1021/cg401862u">2014</a>,
-<a href="https://arxiv.org/abs/1308.4910">preprint</a>) keep the grid of <a href="../gravner-griffeath/">section 6</a> and
-replace its 23 parameters by the physics of sections <a href="../spherical-automaton/">4</a> and
-<a href="../cylindrical-automaton/">5</a>. The vapor obeys Laplace’s equation, the surface grows at the speed
-<var>α</var><var>v</var><sub>kin</sub><var>σ</var>, and <var>α</var> follows from nucleation barriers that Libbrecht has
-measured. Only the temperature and the supersaturation are left to choose.</p>
+<a href="https://arxiv.org/abs/1308.4910">preprint</a>) retain the stacked hexagonal lattice of
+<a href="../gravner-griffeath/">section 6</a> but replace its 23 heuristic parameters with the physics of sections
+<a href="../spherical-automaton/">4</a> and <a href="../cylindrical-automaton/">5</a>: quasi-static Laplace diffusion,
+normal velocity <var>αv</var><sub>kin</sub><var>σ</var>, and measured nucleation barriers. Only ambient temperature
+and supersaturation remain as free inputs.</p>
 
 <figure class="main">
-<canvas class="square turns" id="plate" role="img" aria-label="A crystal in three dimensions. Its shape depends on the temperature and the supersaturation."></canvas>
+<canvas class="square turns" id="plate" role="img" aria-label="Three-dimensional snow crystal whose habit responds to ambient temperature and supersaturation."></canvas>
 <p class="said" id="said"></p>
-<figcaption><b>Figure 1.</b> A crystal on a grid of 1 µm cells. The temperature and the supersaturation can be changed while
-it grows, with the sliders or by clicking in the diagram. Drag the crystal to turn it.</figcaption>
+<figcaption><b>Figure 1.</b> 3D growth on a 1 µm hexagonal grid. Ambient conditions may be changed mid-growth via the
+sliders or inset Nakaya diagram. Drag to rotate.</figcaption>
 <div class="controls" id="panel"></div>
 </figure>
 
 <figure class="wide">
 <div id="habits"></div>
-<figcaption><b>Figure 2.</b> Crystals at four temperatures. Click on a plate to load its settings into Figure 1.</figcaption>
+<figcaption><b>Figure 2.</b> Habits at four temperatures. Click any plate to load into Figure 1.</figcaption>
 </figure>
 
 <h2>Algorithm</h2>
-<p>Vapor spreads much faster than the crystal grows, so <var>σ</var> can be computed for the present shape as if it did not
-move. This is done by repeating</p>
+<p>Because vapor equilibrates rapidly, <var>σ</var> is relaxed to steady state on the fixed crystal geometry by
+iterating</p>
 <div class="equation"><math displaystyle="true"><mi>σ</mi><mo>←</mo><mfrac><mrow><mfrac><mn>2</mn><mn>3</mn></mfrac><munder><mo movablelimits="true">∑</mo><mtext>beside</mtext></munder><msub><mi>σ</mi><mi>i</mi></msub><mo>+</mo><munder><mo movablelimits="true">∑</mo><mtext>above, below</mtext></munder><msub><mi>σ</mi><mi>j</mi></msub></mrow><mrow><mn>6</mn><mo>+</mo><mi>K</mi></mrow></mfrac><mo>,</mo><mspace width="1.4em"/></math><math displaystyle="true"><mi>K</mi><mo>=</mo><mfrac><mn>2</mn><msqrt><mn>3</mn></msqrt></mfrac><mfrac><mrow><mi>α</mi><mi mathvariant="normal">Δ</mi><mi>x</mi></mrow><msub><mi>X</mi><mn>0</mn></msub></mfrac></math></div>
-<p>in every cell until it stops changing. The term <var>K</var> is what the crystal absorbs. It is zero in cells that do not
-touch the ice, and on the basal faces it lacks the factor 2/√3. A frozen neighbor counts with the value of the cell itself.</p>
-<p>From <var>σ</var> follows the time at which each cell of the surface will be full. The program jumps to the earliest of
-these times, freezes that cell, and computes the vapor again.</p>
+<p>where <var>K</var> = 0 away from ice (omitting 2/√3 on basal faces) and frozen neighbors take the cell’s own value.
+Each boundary cell’s fill time is then computed from <var>σ</var>; the simulation jumps to the earliest freeze event,
+solidifies that cell, and re-solves Laplace’s equation.</p>
 
-<h2>Constant attachment coefficient</h2>
-<p>If <var>α</var> were a constant, every equation of the model would be linear in <var>σ</var>. In air with ten times the
-supersaturation all parts of the crystal would then grow ten times faster, and it would pass through the same shapes. The
-first two crystals of Figure 3 consist of the same cells, frozen in the same order.</p>
-<p>Real crystals at −15 °C are plates in dry air and branched stars in moist air. So <var>α</var> must depend on
-<var>σ</var>, and the shapes alone are enough to prove it. With
-<var>α</var> = exp(−<var>σ</var><sub>0</sub>/<var>σ</var>) the crystal changes with the supersaturation.</p>
+<h2>Proof that <var>α</var> depends on <var>σ</var></h2>
+<p>If <var>α</var> were independent of <var>σ</var>, both the Laplace problem and boundary condition would be strictly
+linear in <var>σ</var>. Increasing <var>σ</var><sub>∞</sub> tenfold would accelerate every site by 10× without
+changing the sequence of frozen cells (Figure 3, left). Because real crystals at −15 °C shift from plates in dry air to
+branched stars in moist air, <var>α</var> must be nonlinear in <var>σ</var>. Using
+<var>α</var> = exp(−<var>σ</var><sub>0</sub>/<var>σ</var>) restores habit sensitivity to supersaturation (Figure 3,
+right).</p>
 <figure class="wide">
 <div id="linear"></div>
-<figcaption><b>Figure 3.</b> Two crystals with <var>α</var> = 0.2 on the sides and 0.05 on the faces, and two with the barriers
-for −15 °C.</figcaption>
+<figcaption><b>Figure 3.</b> Constant <var>α</var> (0.2 prism, 0.05 basal) versus nucleation-limited
+<var>α</var>(<var>σ</var>) at −15 °C for <var>σ</var><sub>∞</sub> = 1% and 10%.</figcaption>
 </figure>
 
-<h2>Changing conditions</h2>
-<p>A snow crystal falls through air of different temperatures. At −30 °C the model grows columns, and at −15 °C plates. When
-the column is moved from the one to the other, a plate grows on each end, since the ends reach into the moistest air. Such
-capped columns are found in real snow too.</p>
+<h2>Variable ambient conditions</h2>
+<p>Transitioning a column grown at −30 °C to −15 °C nucleates plates preferentially on the exposed column ends,
+reproducing natural capped columns without ad-hoc parameter changes (Figure 4).</p>
 <figure class="wide">
 <div id="changes"></div>
-<figcaption><b>Figure 4.</b> Crystals whose surroundings change once, when they are 26 to 32 µm in size.</figcaption>
+<figcaption><b>Figure 4.</b> Growth across a single ambient transition at 26–32 µm crystal size.</figcaption>
 </figure>
 
 <h2>Limitations</h2>
-<p>The stars have no side branches. At −15 °C they keep plain petals even when they are 144 µm across and the
-supersaturation is 30%, where real ones are covered with branches. Plates lack the ridges that real ones often have, as the
-authors note.</p>
-<p>Nothing limits the sharpness of a tip except the size of the cells, so the result depends on it. With cells a third as
-wide, a star in air of 4% reaches the same width in half the time. The volume of a solid column changes by less than 2%.</p>
-<p>A cell only knows which of its neighbors are frozen, and cannot tell a wide facet from the rim of a thin plate. The
-explanation of plates and columns in section 5 depends on that difference. The barriers used here are those of narrow facets
-everywhere.</p>
-<p>Libbrecht (<a href="https://arxiv.org/abs/2306.13087">2023</a>) writes that the model “may be the closest representation
-to date of actual snow-crystal formation”.</p>
+<p>Stars at −15 °C form smooth petals without side branches even at 144 µm width and <var>σ</var><sub>∞</sub> = 30%,
+and plates lack natural surface ridges. Because tip radius is bounded only by cell size Δ<var>x</var>, star growth
+depends on grid spacing (halving time to reach equal width at one-third Δ<var>x</var>), whereas solid column volume
+varies by less than 2%. Finally, local neighbor counts cannot distinguish wide facets from thin rims, so this
+implementation applies narrow-facet barriers everywhere. Still, Libbrecht
+(<a href="https://arxiv.org/abs/2306.13087">2023</a>) writes that the model “may be the closest representation to date
+of actual snow-crystal formation”.</p>

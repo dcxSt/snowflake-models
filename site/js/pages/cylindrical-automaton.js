@@ -19,8 +19,8 @@ const film = new Film(plate, {
   draw() {
     const pen = plate.clean(), { radius, height, dx } = crystal;
     scaleBar(pen, plate, crystal.draw(pen, [0, 0, plate.width, plate.height], { reach: 1.25 * LIMIT }));
-    const [rim, face] = crystal.sticking.map(alpha => alpha < 1e-4 ? 'below 0.0001' : number(alpha, 2));
-    find('said').innerHTML = `After ${duration(crystal.time)}: ${shape(radius, height)}, ${number(2 * radius * dx)} µm wide and ${number(2 * height * dx)} µm tall. <var>α</var> is ${rim} on the sides and ${face} on the faces.`;
+    const [rim, face] = crystal.sticking.map(alpha => alpha < 1e-4 ? '< 10<sup>−4</sup>' : number(alpha, 2));
+    find('said').innerHTML = `<var>t</var> = ${duration(crystal.time)} · ${shape(radius, height)} (${number(2 * radius * dx)} × ${number(2 * height * dx)} µm) · <var>α</var><sub>prism</sub> = ${rim}, <var>α</var><sub>basal</sub> = ${face}`;
   },
 });
 

@@ -36,8 +36,8 @@ const film = new Film(plate, {
     cluster.draw(plate, { scale, now: arriving ? cells - 1.5 : cells });
     if (arriving) follow(scale);
     const slope = dimension();
-    find('said').textContent = `${number(cells)} cells within a radius of ${number(cluster.radius)}, from ${number(cluster.walkers)} walkers.`
-      + (slope ? ` Slope so far: ${slope}.` : '');
+    find('said').innerHTML = `${number(cells)} cells · <var>R</var> = ${number(cluster.radius)} · ${number(cluster.walkers)} walkers`
+      + (slope ? ` · slope ${slope}` : '');
   },
 });
 

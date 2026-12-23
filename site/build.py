@@ -24,23 +24,23 @@ GITHUB = "https://github.com/dcxSt/snowflake-models"
 # directory, program, short name, title, and a caption for the front page
 MODELS = [
     ("simple-automaton", "reiter", "Reiter", "Reiter’s automaton",
-     "Reiter (2005). Vapor diffuses on a hexagonal grid and freezes where it collects."),
+     "Reiter (2005). Discrete vapor diffusion on a hexagonal grid."),
     ("packard-automaton", "packard", "Packard", "Packard’s automaton",
-     "Packard (1984). A cell freezes if exactly one of its neighbors is frozen."),
+     "Packard (1984). Vaporless neighbor-counting rule on a hexagonal grid."),
     ("dla", "dla", "DLA", "Diffusion-limited aggregation",
-     "Witten and Sander (1981). Random walkers stick where they first touch the crystal."),
+     "Witten & Sander (1981). Stochastic walkers aggregating on contact."),
     ("spherical-automaton", "sphere", "Sphere", "A growing sphere",
-     "Exact solution for a sphere, with a high and a low attachment coefficient."),
+     "Exact diffusion–attachment crossover for an isotropic ice sphere."),
     ("cylindrical-automaton", "cylinder", "Cylinder", "Cylindrical automaton",
-     "Libbrecht (2013). Crystals with circular symmetry, seen in cross section."),
+     "Libbrecht (2013). Axisymmetric 3D crystals with measured barriers."),
     ("gravner-griffeath", "snowfake", "Gravner–Griffeath", "Gravner and Griffeath’s automaton",
-     "Gravner and Griffeath (2009). Three dimensions, 23 parameters."),
+     "Gravner & Griffeath (2009). 3D hexagonal automaton, 23 parameters."),
     ("kelly-boyer", "kelly_boyer", "Kelly–Boyer", "Kelly and Boyer’s automaton",
-     "Kelly and Boyer (2014). Three dimensions, measured attachment rates."),
+     "Kelly & Boyer (2014). 3D Laplace solver with measured attachment rates."),
     ("front-tracking", "front", "Front tracking", "Front tracking",
-     "Yokoyama and Kuroda (1990). The surface is a chain of moving points."),
+     "Yokoyama & Kuroda (1990). Boundary-integral growth of a tracked curve."),
     ("phase-field", "phase", "Phase field", "Phase field",
-     "Demange et al. (2017). The surface is a smooth step in a field."),
+     "Demange et al. (2017). Diffuse-interface PDEs for crystal growth."),
 ]
 
 
@@ -79,11 +79,18 @@ def links(here):
 def model_page(i):
     slug, program, _, title, summary = MODELS[i]
     code = {ending: (REPO / slug / f"{program}.{ending}").read_text() for ending in ("py", "rs")}
-    onward = f"Next: {i + 2}. <a href=\"../{MODELS[i + 1][0]}/\">{MODELS[i + 1][3]}</a>" if i + 1 < len(MODELS) else '<a href="../">All models</a>'
+    backward = (
+        f'<a href="../{MODELS[i - 1][0]}/">← {i}. {MODELS[i - 1][3]}</a>'
+        if i > 0 else ""
+    )
+    onward = (
+        f'<a href="../{MODELS[i + 1][0]}/">{i + 2}. {MODELS[i + 1][3]} →</a>'
+        if i + 1 < len(MODELS) else ""
+    )
     return template("model.html").substitute(
         slug=slug, program=program, title=title, summary=summary, number=i + 1, links=links(slug), github=GITHUB,
         text=tidy((SITE / "pages" / f"{slug}.html").read_text().strip()), python=highlight(code["py"]),
-        rust_lines=code["rs"].count("\n"), onward=onward,
+        py_lines=code["py"].count("\n"), rust_lines=code["rs"].count("\n"), backward=backward, onward=onward,
     )
 
 

@@ -18,7 +18,7 @@ const film = new Film(plate, {
     plate.clean();
     crystal.draw(plate, { scale: plate.width / 2 / (LIMIT * 1.08), bare: bare.value });
     const phi = crystal.profile('phi');
-    find('said').innerHTML = `<var>t</var> = ${number(crystal.time)}: the arms are ${crystal.arm} cells long and the surface is ${phi.filter(p => Math.abs(p) < 0.95).length} cells thick.`;
+    find('said').innerHTML = `<var>t</var> = ${number(crystal.time)} · arm ${crystal.arm} cells · interface width ${phi.filter(p => Math.abs(p) < 0.95).length} cells`;
     follow(phi, crystal.profile('u'));
   },
 });

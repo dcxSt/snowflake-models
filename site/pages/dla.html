@@ -1,59 +1,50 @@
-<p>Release a particle far from the crystal, let it walk at random until it touches the ice, and freeze it there. Then
-release the next one. Thomas Witten and Leonard Sander (<a href="https://doi.org/10.1103/PhysRevLett.47.1400">1981</a>)
-proposed this to explain how smoke particles clump together. It turned out that smoke forms in another way, but metal
-deposits, bacterial colonies and air injected into oil do grow like this.</p>
+<p>In diffusion-limited aggregation (DLA), particles are released far from the crystal, perform random walks until they
+contact ice, and aggregate one by one. Witten and Sander
+(<a href="https://doi.org/10.1103/PhysRevLett.47.1400">1981</a>) introduced the model for smoke particulates; although
+smoke aggregates differently, electrodeposition, bacterial colonies, and viscous fingering follow the same statistics.</p>
 
 <figure class="main">
-<canvas class="square" id="plate" role="img" aria-label="A cluster of thin, crooked branches growing outward in all directions."></canvas>
+<canvas class="square" id="plate" role="img" aria-label="A branched fractal cluster grown by random walkers on a hexagonal grid."></canvas>
 <p class="said" id="said"></p>
-<figcaption><b>Figure 1.</b> A cluster on a hexagonal grid. A walker that touches the ice sticks with probability
-<var>s</var>, and a cell freezes once <var>m</var> walkers have stuck there.</figcaption>
+<figcaption><b>Figure 1.</b> Hexagonal-lattice DLA. Walkers stick on contact with probability <var>s</var>; a site
+freezes after <var>m</var> sticking events.</figcaption>
 <div class="controls" id="panel"></div>
 </figure>
 
-<h2>Random walks and diffusion</h2>
-<p>The probability <var>p</var> of finding a walker at a given place settles to a solution of</p>
+<h2>Random walks and Laplace’s equation</h2>
+<p>The probability <var>p</var> of finding a walker at a site satisfies the steady-state diffusion problem</p>
 <div class="equation"><math displaystyle="true"><msup><mo>∇</mo><mn>2</mn></msup><mi>p</mi><mo>=</mo><mn>0</mn><mspace width="1.2em"/></math><math displaystyle="true"><mtext>with</mtext><mspace width=".8em"/><mi>p</mi><mo>=</mo><mn>0</mn><mspace width=".6em"/><mtext>on the crystal.</mtext></math></div>
-<p>This is the <a href="../">equation for the vapor</a> around a snow crystal on which every molecule sticks. It is also
-the equation for the potential around a charged conductor, and like the field of a conductor the flux of walkers is
-strongest at the tips. Hardly any walkers find their way between the branches. In a cluster of 100,000 particles, one of
-the last 10,000 got more than three quarters of the way to the center.</p>
-<p>The program does not follow every step. If the nearest ice is at a distance <var>d</var>, the walker has to cross the
-circle of radius <var>d</var> around it before it can touch anything, and it is equally likely to cross it at any point.
-So it jumps straight to a random point on that circle. These are the circles that appear in Figure 1 if you follow single
-walkers.</p>
+<p>This matches the <a href="../">vapor equation</a> in the unit-sticking limit (<var>α</var> = 1) and is identical to
+the electrostatic potential around a grounded conductor. Flux concentrates on outer tips and strongly screens interior
+fjords: in a 10<sup>5</sup>-particle cluster, only one of the final 10<sup>4</sup> walkers penetrated past three
+quarters of the radius.</p>
+<p>To accelerate simulation, whenever the nearest ice lies at distance <var>d</var>, the walker jumps directly to a
+uniformly random point on the circle of radius <var>d</var> (visible when following single walkers in Figure 1).</p>
 
 <h2>Fractal dimension</h2>
 <figure class="margin">
 <div id="slope"></div>
-<figcaption><b>Figure 2.</b> Number of frozen cells against the radius of the cluster in Figure 1, compared with a solid
-disc.</figcaption>
+<figcaption><b>Figure 2.</b> Mass <var>N</var> versus radius <var>R</var> for the cluster in Figure 1, compared with a
+solid disc (<var>N</var> ~ <var>R</var><sup>2</sup>).</figcaption>
 </figure>
-<p>The number of particles grows with the radius of the cluster as <var>R</var><sup>1.71</sup> in two dimensions and as
-<var>R</var><sup>2.49</sup> in three. A flat cluster that is ten times wider has only about 51 times as many particles,
-so its mean density has dropped by half. A single cluster as small as the one in Figure 1 gives a rough value for the
-exponent. Out of 100 clusters of that size, 90 gave a slope between 1.66 and 1.96.</p>
-<p>Nobody has derived the number 1.71. Sander (<a href="https://doi.org/10.1080/001075100409698">2000</a>) tells of a
-friend who heard about the problem and went home to solve it over a weekend: “He could not do it, and no one has succeeded
-since then.”</p>
+<p>Cluster mass scales as <var>R</var><sup>1.71</sup> in two dimensions and <var>R</var><sup>2.49</sup> in three: a
+tenfold wider 2D cluster holds only ~51 times as many particles, halving its mean density. Small clusters show wide
+sample variance (90% of 100 runs at the size of Figure 1 fall between 1.66 and 1.96). No analytical derivation of the
+exponent 1.71 exists (<a href="https://doi.org/10.1080/001075100409698">Sander 2000</a>).</p>
 
-<h2>Facets and symmetry</h2>
-<p>The clusters have no facets and no symmetry. There are no facets because every particle stays where it first touches.
-If only one contact in fifty is successful (<var>s</var> = 0.02), the walkers have time to find the gaps, and the cluster
-fills in up to a size of about 1/<var>s</var> cells. The probability <var>s</var> does the same job here as the attachment
-coefficient <var>α</var> does for ice, and the exact version of this crossover is in the section on the
-<a href="../spherical-automaton/">sphere</a>.</p>
-<p>There is no symmetry because of the noise. The grid does favor its six directions a little, but single particles
-arrive too irregularly for the tips to follow them. If a cell has to be hit 60 times before it freezes, most of the noise
-averages out and six main branches appear. A growing snow crystal averages over a far larger number of molecules.</p>
+<h2>Facets and noise reduction</h2>
+<p>Standard DLA lacks both facets and sixfold symmetry. Lowering sticking probability to <var>s</var> = 0.02 lets
+walkers explore interior cavities, keeping the cluster compact up to radius ~1/<var>s</var> cells; <var>s</var> plays
+the role of <var>α</var> (<a href="../spherical-automaton/">section 4</a>). Requiring <var>m</var> = 60 hits per cell
+averages out shot noise so that the weak sixfold lattice anisotropy stabilizes six primary arms.</p>
 
 <figure class="wide">
 <div id="kinds"></div>
-<figcaption><b>Figure 3.</b> Clusters with a radius of 70 cells. The first has the settings of Figure 1, and each of the
-others changes one of them. Click on a plate to load its settings into Figure 1.</figcaption>
+<figcaption><b>Figure 3.</b> Clusters grown to radius 70 cells, varying <var>s</var> or <var>m</var> from Figure 1.
+Click any plate to load its parameters.</figcaption>
 </figure>
 
-<p>Xiao, Alexander and Rosenberger (<a href="https://doi.org/10.1103/PhysRevA.38.2447">1988</a>,
-<a href="https://doi.org/10.1016/0022-0248%2890%2990231-9">1990</a>) made particles more likely to stay where they touch
-more ice. Their crystals range from fully faceted to branched. Facets survive up to a critical size, which is
-proportional to the mean free path of the particles.</p>
+<p>Xiao, Alexander, and Rosenberger (<a href="https://doi.org/10.1103/PhysRevA.38.2447">1988</a>,
+<a href="https://doi.org/10.1016/0022-0248%2890%2990231-9">1990</a>) extended DLA with neighbor-dependent sticking and
+surface diffusion, reproducing the transition from faceted prisms to dendrites above a critical size proportional to the
+vapor mean free path.</p>

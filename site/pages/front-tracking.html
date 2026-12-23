@@ -1,65 +1,62 @@
-<p>In this method the surface of the crystal is a chain of points, and every point moves outward at the speed
-<var>v</var> = <var>α</var><var>v</var><sub>kin</sub><var>σ</var>. The air needs no grid, because Laplace’s equation can be
-turned into an integral equation for <var>σ</var> on the surface alone. Yokoyama and Kuroda
-(<a href="https://doi.org/10.1103/PhysRevA.41.2038">1990</a>) computed snow crystals this way. Theirs and the ones here are
-two-dimensional, which means that they are the cross section of an endless bar.</p>
+<p>Front tracking represents the crystal boundary directly as an evolving chain of nodes moving at normal speed
+<var>v</var> = <var>αv</var><sub>kin</sub><var>σ</var>. Reformulating Laplace’s equation via a boundary integral
+eliminates any grid in the vapor phase. Yokoyama and Kuroda
+(<a href="https://doi.org/10.1103/PhysRevA.41.2038">1990</a>) applied this method in two dimensions (the cross section
+of an infinite prism).</p>
 
 <figure class="main">
-<canvas class="square" id="plate" role="img" aria-label="The outline of a crystal, which starts as a circle, becomes a hexagon and then grows six arms."></canvas>
+<canvas class="square" id="plate" role="img" aria-label="Tracked crystal contour evolving from a circle to a hexagon and then six branching arms."></canvas>
 <p class="said" id="said"></p>
-<figcaption><b>Figure 1.</b> A crystal that starts as a circle with a radius of 5 µm. The edges between the grays are earlier
-outlines.</figcaption>
+<figcaption><b>Figure 1.</b> Growth from a 5 µm circular seed; gray bands mark successive contour snapshots.</figcaption>
 <div class="controls" id="panel"></div>
 </figure>
 
-<h2>From a circle to a hexagon</h2>
-<p>The attachment coefficient depends on the direction of the surface,</p>
-<math display="block"><mi>α</mi><mo>=</mo><msub><mi>α</mi><mtext>facet</mtext></msub><mo>+</mo><mrow><mo stretchy="false">(</mo><msub><mi>α</mi><mtext>between</mtext></msub><mo>−</mo><msub><mi>α</mi><mtext>facet</mtext></msub><mo stretchy="false">)</mo></mrow><mspace width=".2em"/><mi>sin</mi><mspace width=".2em"/><mn>3</mn><mi>θ</mi><mo>,</mo></math>
-<p>where <var>θ</var> is the angle to the nearest of six facet directions and at most 30°. The parts of the circle between the
-facets are ten times faster. They run ahead, get shorter and end as corners. In this way the slowest directions always take
-over the surface of a growing crystal. If <var>α</var> is equal in all directions, the crystal stays round.</p>
+<h2>Facet emergence</h2>
+<p>The attachment coefficient varies with orientation angle <var>θ</var> from the nearest of six facet normals
+(0° ≤ <var>θ</var> ≤ 30°):</p>
+<math display="block"><mi>α</mi><mo>=</mo><msub><mi>α</mi><mtext>facet</mtext></msub><mo>+</mo><mrow><mo stretchy="false">(</mo><msub><mi>α</mi><mtext>between</mtext></msub><mo>−</mo><msub><mi>α</mi><mtext>facet</mtext></msub><mo stretchy="false">)</mo></mrow><mspace width=".2em"/><mi>sin</mi><mspace width=".2em"/><mn>3</mn><mi>θ</mi><mo>.</mo></math>
+<p>Fast rough orientations advance outward and shrink away, leaving the slowest facet orientations to bound the crystal.
+For isotropic <var>α</var>, the seed remains circular.</p>
 
-<h2>Flat sides</h2>
+<h2>Self-stabilization of flat facets</h2>
 <figure class="margin">
 <div id="side"></div>
-<figcaption><b>Figure 2.</b> Vapor and attachment along the side of a hexagon 40 µm across, relative to the corner.
-<var>α</var> = 0.01 on the facets and <var>σ</var><sub>∞</sub> = 5%.</figcaption>
+<figcaption><b>Figure 2.</b> Normalized <var>σ</var>, <var>α</var>, and product <var>ασ</var> along half a facet of a
+40 µm hexagon (<var>α</var><sub>facet</sub> = 0.01, <var>σ</var><sub>∞</sub> = 5%).</figcaption>
 </figure>
-<p>The corners of a hexagon reach into moister air than the middles of its sides, and still each side moves as a whole. This
-works because the middle lags a little and tilts the surface. A tilted surface is a staircase of molecular layers, and
-molecules attach easily at the steps. The coefficient <var>α</var> therefore increases toward the middle until it makes up
-for the drier air.</p>
-<p>In Figure 2 <var>σ</var> decreases from 0.80% at the corner to 0.71% in the middle, while <var>α</var> increases from
-0.0101 to 0.0113. Their product, and with it the growth speed, is constant to within half a percent. For this the middle has
-to lag by less than 3 nm, or about eight molecular layers.</p>
+<p>Although corners sample higher supersaturation than facet centers, flat sides advance uniformly by developing a
+slight concave tilt. Tilted ice forms a staircase of molecular steps with higher <var>α</var>, compensating for the
+lower <var>σ</var> at the center.</p>
+<p>In Figure 2, <var>σ</var> falls from 0.80% at the corner to 0.71% at mid-facet while <var>α</var> rises from 0.0101
+to 0.0113, holding their product constant within 0.5% for a center sag under 3 nm (~8 molecular layers).</p>
 
-<h2>Branching</h2>
-<p>As the crystal gets larger, the differences in vapor increase and the sides need more tilt. When <var>α</var> cannot
-increase any further, the middle stays behind and the corners grow into arms. In this model that happens at a radius of
-about 1.7 µm/<var>α</var><sub>facet</sub>. This is why small snow crystals are plain hexagons and large ones are branched.</p>
+<h2>Branching threshold</h2>
+<p>Once a crystal outgrows the maximum slope compensation available to <var>α</var>, the facet center falls permanently
+behind and corners sprout arms. In this model instability sets in near radius
+1.7 µm/<var>α</var><sub>facet</sub> (Figure 3).</p>
 <figure class="wide">
 <div id="sizes"></div>
-<figcaption><b>Figure 3.</b> Crystals with different <var>α</var><sub>facet</sub>, grown to a radius of
-3.5 µm/<var>α</var><sub>facet</sub>. Click on a plate to load its settings into Figure 1.</figcaption>
+<figcaption><b>Figure 3.</b> Crystals across <var>α</var><sub>facet</sub> grown to radius
+3.5 µm/<var>α</var><sub>facet</sub>. Click any plate to load into Figure 1.</figcaption>
 </figure>
 
-<h2>Attachment or surface energy</h2>
-<p>Barrett, Garcke and Nürnberg (<a href="https://doi.org/10.1103/PhysRevE.86.011604">2012</a>,
-<a href="https://arxiv.org/abs/1202.1272">preprint</a>) grew plates, hollow columns and capped columns in three dimensions.
-Their facets come from a surface energy that is lowest in the facet directions. When they varied only <var>α</var>, as Figure
-1 does, they got six arms without facets, and concluded that attachment alone cannot explain flat sides. Libbrecht
-(<a href="https://arxiv.org/abs/1910.06389">2019</a>) calls this “likely not correct”, since the surface energy of ice seems
-to be almost the same in all directions.</p>
-<p>In their test <var>α</var> was 1 on the facets and 1000 in between. As a probability it cannot exceed 1, and on real
-facets it is often below 0.01. By the estimate above, facets with <var>α</var> = 1 are flat only up to a radius of 1.7 µm,
-and the crystal had 5 µm from the start.</p>
+<h2>Attachment kinetics versus surface energy</h2>
+<p>Barrett, Garcke, and Nürnberg (<a href="https://doi.org/10.1103/PhysRevE.86.011604">2012</a>,
+<a href="https://arxiv.org/abs/1202.1272">preprint</a>) used 3D front tracking with anisotropic surface energy to grow
+plates, hollow columns, and capped columns. Testing kinetic anisotropy alone produced un-faceted arms, leading them to
+conclude attachment kinetics cannot yield facets—a conclusion Libbrecht
+(<a href="https://arxiv.org/abs/1910.06389">2019</a>) considers “likely not correct”, since ice surface energy is nearly
+isotropic.</p>
+<p>In that test <var>α</var> ranged from 1 on facets to 1000 between them, exceeding the physical bound
+<var>α</var> ≤ 1 and far above real facet values (&lt; 0.01). With <var>α</var><sub>facet</sub> = 1, the stability limit
+is 1.7 µm—smaller than the 5 µm seed itself (Figure 4).</p>
 <figure>
 <div id="test"></div>
-<figcaption><b>Figure 4.</b> Left: a similar test in two dimensions. The sides change from convex to concave without ever
-staying flat. Right: the same with slow facets.</figcaption>
+<figcaption><b>Figure 4.</b> Left: <var>α</var> from 1 to 100, never sustaining flat sides. Right:
+<var>α</var> from 0.01 to 1, sustaining facets.</figcaption>
 </figure>
 
 <h2>Limitations</h2>
-<p>The values of <var>α</var> between the facets are a guess, since nobody has measured them, and on real facets
-<var>α</var> also depends on <var>σ</var> (<a href="../cylindrical-automaton/">section 5</a>). In three dimensions the chain
-becomes a mesh of triangles, which has to be stretched, split and repaired while arms and hollows form.</p>
+<p>Intermediate values of <var>α</var>(<var>θ</var>) are unmeasured, and <var>α</var> also depends nonlinearly on
+<var>σ</var> (<a href="../cylindrical-automaton/">section 5</a>). Extending front tracking to 3D requires complex
+remeshing as arms and cavities evolve.</p>

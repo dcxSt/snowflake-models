@@ -29,7 +29,7 @@ const film = new Film(plate, {
     const scale = crystal.draw(plate, table.turn(), { zoom: table.zoom, cut: table.cut, last: film.done || !film.playing });
     scaleBar(pen, plate, scale / crystal.dx);
     if (crystal.restless) film.changed = true;
-    find('said').textContent = `After ${duration(crystal.time)}: ${number(2 * crystal.radius * crystal.dx)} µm wide and ${number(2 * crystal.height * crystal.dx)} µm tall, ${number(crystal.cells)} cells.`;
+    find('said').innerHTML = `<var>t</var> = ${duration(crystal.time)} · ${number(2 * crystal.radius * crystal.dx)} × ${number(2 * crystal.height * crystal.dx)} µm · ${number(crystal.cells)} cells`;
   },
 });
 

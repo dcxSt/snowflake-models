@@ -36,8 +36,8 @@ const film = new Film(plate, {
       pen.textAlign = 'right';
       pen.fillText(`depth × ${number(magnify)}`, plate.width - 14, plate.height - 14);
     }
-    const facets = side.length && sag > 1e-6 ? ` <var>σ</var> is ${percent(side[0].sigma)} at the corners and ${percent(side.at(-1).sigma)} in the middle of the sides, which lags by ${sag < 1 ? `${number(1000 * sag, 2)} nm` : `${number(sag, 2)} µm`}.` : '';
-    find('said').innerHTML = `After ${duration(crystal.time)}: ${number(2 * crystal.tip)} µm across.${facets}`;
+    const facets = side.length && sag > 1e-6 ? ` · <var>σ</var><sub>corner</sub> = ${percent(side[0].sigma)}, <var>σ</var><sub>mid</sub> = ${percent(side.at(-1).sigma)} · sag ${sag < 1 ? `${number(1000 * sag, 2)} nm` : `${number(sag, 2)} µm`}` : '';
+    find('said').innerHTML = `<var>t</var> = ${duration(crystal.time)} · ${number(2 * crystal.tip)} µm across${facets}`;
   },
 });
 

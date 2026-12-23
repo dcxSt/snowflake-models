@@ -1,124 +1,74 @@
-# Kelly and Boyer's model
+# 7. Kelly and Boyer's automaton
 
-**[Grow one in your browser](https://dcxst.github.io/snowflake-models/kelly-boyer/)** · [`kelly_boyer.py`](kelly_boyer.py),
-79 lines · [`kelly_boyer.rs`](kelly_boyer.rs), the version behind the website
+[Interactive version](https://dcxst.github.io/snowflake-models/kelly-boyer/) ·
+[`kelly_boyer.py`](kelly_boyer.py) (79 lines) · [`kelly_boyer.rs`](kelly_boyer.rs)
 
-James Kelly and Everett Boyer kept the grid from [the snowfakes](../gravner-griffeath) and
-replaced the invented rules with ones derived from the physics. One of their first results
-amounts to a short proof that the stickiness of ice can't be a fixed number.
+[Kelly and Boyer (2014)](https://doi.org/10.1021/cg401862u) ([preprint](https://arxiv.org/abs/1308.4910)) retain
+the stacked hexagonal lattice of [Gravner–Griffeath](../gravner-griffeath) while replacing its heuristic rules
+with quasi-static Laplace diffusion and measured attachment kinetics. Ambient temperature $T$ and supersaturation
+$\sigma_\infty$ are the sole inputs.
 
-## Ten times the humidity, the same snowflake
+## Linearity argument for $\alpha(\sigma)$
 
-Suppose $\alpha$ were fixed for each kind of surface. Then everything in the problem would
-be proportional to $\sigma$, both the equation for the vapor and the rate at which the
-surface takes it up. Make the air ten times more supersaturated and $\sigma$ goes up
-tenfold everywhere. Every bit of the crystal grows ten times faster, so it passes through
-exactly the same shapes. It is the same film, played faster.
+If $\alpha$ were constant for each surface type, both $\nabla^2 \sigma = 0$ and the kinetic boundary condition
+would be strictly linear in $\sigma$. Scaling $\sigma_\infty$ by $10\times$ would accelerate growth tenfold
+without altering the order in which cells freeze. At $\sigma_\infty = 2\%$ and $20\%$ with fixed $\alpha$, the
+code freezes the exact same 7,335 cells in identical order in $203\,\text{s}$ and $20.3\,\text{s}$.
 
-Real snowflakes don't do this. At −15 °C, dry air gives plain plates and moist air gives
-ferns. So $\alpha$ has to depend on $\sigma$, and you can tell that from the shapes alone,
-before measuring anything.
+Because real crystals at $-15\,^\circ\text{C}$ transition from plates in dry air to dendrites in moist air,
+$\alpha$ must depend nonlinearly on $\sigma$, consistent with 2D nucleation
+$\alpha = A e^{-\sigma_0/\sigma_\text{surf}}$.
 
-<img src="img/humidity.png" width="800" alt="Four crystals seen from the side. In the top row, where alpha is fixed, the ones grown at 1% and 10% supersaturation are identical but took 27.8 and 2.8 seconds. In the bottom row, where alpha depends on the humidity, 1% gives a flat plate and 10% a tall bow tie.">
+*(Note: equations 12–14 of the [preprint](https://arxiv.org/abs/1308.4910) invert the ratio as
+$e^{-\sigma/\sigma_0}$; Figure 2 and equation 15 use the correct orientation.)*
 
-*A trial run of the [cylindrical version](../cylindrical-automaton), cut through the
-middle. Each crystal is 15 µm wide, and lighter ice froze later. In the top row the same
-462 cells froze in the same order, exactly ten times faster. The bottom row uses the
-formula below.*
+<img src="img/humidity.png" width="780" alt="Cylindrical comparison of constant alpha (identical shapes at 1% and 10%) versus nucleation-limited alpha(sigma) (habit changes with supersaturation)">
 
-Kelly and Boyer tried it in 3D, at 0.1%, 1%, 10% and 100%. Their four crystals were
-"indistinguishable". The code here agrees. At 2% and at 20% it froze the same 7,335 cells in the
-same order, in 203 seconds and in 20.3.
+*Axisymmetric test ($15\,\mu\text{m}$ width): constant $\alpha$ (top, identical 462-cell sequence in 27.8 s vs
+2.8 s) versus $\alpha(\sigma)$ (bottom).*
 
-## Why it depends
+## Algorithm
 
-A water molecule that lands alone on a smooth facet has almost nothing to hold on to, and
-soon leaves again. It stays only if a few others land close by and they form an island big
-enough to last. That gets much likelier in moister air:
-
-```math
-\alpha = A e^{-\sigma_0 / \sigma_\text{surf}}
-```
-
-Here $\sigma_0$ is the barrier to starting a new layer, the thing
-[Libbrecht's experiments](../README.md#the-puzzle-in-libbrechts-papers) measure.
-
-**A trap:** in the [preprint](https://arxiv.org/abs/1308.4910), equations 12 to 14 have the
-ratio upside down. As printed, $e^{-\sigma/\sigma_0}$ would make a facet *less* sticky in
-moister air. Their straight-line version should likewise be
-$\alpha = \min(\sigma \ln A / \sigma_0, 1)$. Figure 2 and equation 15 have it the right way
-up, so it looks like a slip in the typing and not in the model.
-
-## Two steps, over and over
-
-**1. Let the vapor settle.** Replace $\sigma$ in every cell by a weighted average of its
-eight neighbors, six beside it and two above and below, until nothing changes:
+1. **Relax $\sigma$ to steady state** on the fixed crystal geometry:
 
 ```math
 \sigma \leftarrow \frac{\tfrac{2}{3}\sum_{\text{6 beside}} \sigma_i
-+ \sum_{\text{2 above, below}} \sigma_j}{6 + K}
-\qquad \text{with} \qquad K = \frac{2}{\sqrt{3}} \, \frac{\alpha \Delta x}{X_0}
++ \sum_{\text{2 above, below}} \sigma_j}{6 + K},
+\qquad K = \frac{2}{\sqrt{3}}\,\frac{\alpha\Delta x}{X_0}
 ```
 
-$K$ is the crystal's share, and it is zero in cells that don't touch ice. A neighbor that is
-ice counts as having the same $\sigma$ as the cell itself.
+with $K = 0$ away from ice, $K = \alpha\Delta x/X_0$ on basal faces, and frozen neighbors taking the cell's own
+value. Updating $\alpha(\sigma)$ inside each sweep handles arbitrary nonlinear attachment laws directly.
 
-**2. Grow until one cell is full.** Work out when each cell at the surface would fill up at
-speed $\alpha v_\text{kin} \sigma$. Jump ahead to the first one, freeze it, and go back to
-step 1.
+2. **Event-driven freeze:** compute each boundary cell's fill time from $v = \alpha v_\text{kin}\sigma$, advance
+   the clock to the earliest event, freeze that cell, and return to step 1.
 
-There is no time step to choose, because the crystal sets the clock. What you do have to
-supply is $\alpha$ for each arrangement of frozen neighbors.
+## Variable ambient conditions
 
-## A column puts on hats
+Growing a column at $-30\,^\circ\text{C}$ and shifting to $-15\,^\circ\text{C}$ nucleates hexagonal plates on the
+exposed column ends, reproducing capped columns from ambient temperature alone:
 
-Give the model Libbrecht's formulas for the barriers, and the only thing left to choose is the
-weather. So hold a crystal at −30 °C until it is a stubby column, and then move it to −15 °C, as
-if it had fallen further down the cloud:
+<img src="img/capped.jpg" width="440" alt="Simulated 3D capped column grown by shifting from -30 C to -15 C">
 
-<img src="img/capped.jpg" width="480" alt="A short six-sided column of ice between two large plates. Each plate has six pointed petals.">
+*Capped column, $116\,\mu\text{m}$ wide after ~5 minutes.*
 
-*116 µm across, after about five minutes.*
+## Limitations
 
-Nobody told it to put on hats. The ends of the column reach into the freshest air, so that is
-where the plates start. The [snowfakes](../gravner-griffeath) needed two sets of made-up numbers
-to do this.
+Libbrecht ([2023](https://arxiv.org/abs/2306.13087)) notes this model "may be the closest representation to date
+of actual snow-crystal formation," though several limitations remain:
 
-## How good is it?
+- **No side branches or ridges:** stars at $-15\,^\circ\text{C}$ stay smooth-petaled even at $144\,\mu\text{m}$
+  width and $\sigma_\infty = 30\%$, and plates lack surface ridges.
+- **Grid-spacing dependence of tips:** without a curvature length scale, pointed tips narrow to $\Delta x$;
+  refining $\Delta x$ by $3\times$ halves growth time for a star at 4% (solid column volume changes by $< 2\%$).
+- **No facet-width sensing:** local neighbor counts cannot distinguish wide facets from thin rims, so narrow-facet
+  barriers are applied uniformly.
 
-In [2023](https://arxiv.org/abs/2306.13087) Libbrecht wrote that it "may be the closest
-representation to date of actual snow-crystal formation." Its authors are harder on it.
-Clean facets appear only in very dry air, where the growth times become "outlandish".
-Faceted plates come out without ridges, though real ones often have them. And a cell judges
-the surface by counting its frozen neighbors, so it can't tell the middle of a wide facet
-from the rim of a thin plate.
+## Running
 
-That last difference is what Libbrecht's explanation of plates and columns
-[depends on](../README.md#the-puzzle-in-libbrechts-papers). None of the 3D models in this
-collection has it, and this is the natural one to add it to. For now the code uses the numbers
-for narrow facets everywhere, which is a shortcut.
+```sh
+python kelly_boyer.py
+```
 
-Two more things came up while building it. The stars at −15 °C have petals and no side
-branches, even at 144 µm across in air of 30% supersaturation. And they depend on the size of the
-cells. From the same seed but with cells a third as wide, a star in 4% air reached the same width in
-half the time, with about half the ice. Its arms come to a point, and nothing in the model says how
-sharp a point may get, so it is always as sharp as one cell. A solid column at −30 °C has no such
-trouble. Its volume stays the same to within 2%.
-
-## How the code does it
-
-`python kelly_boyer.py` runs the proof in 8 seconds. It grows a crystal at 2% and at 20%, first
-with a fixed $\alpha$ and then with a realistic one, and prints whether the two are the same.
-
-- **It skips the algebra.** They used the straight line for $\alpha$ so they could solve for
-  $\sigma$ exactly. Libbrecht points out there's no need. Update $\alpha$ along with
-  $\sigma$ on every sweep, and any formula will do.
-- **$K$ is different on the hexagonal faces.** The paper worked it out for ice advancing
-  sideways. On top of the crystal the same argument gives $\alpha \Delta x / X_0$, without
-  the $2/\sqrt{3}$.
-- **The air goes on forever.** They put the fine grid (141×72×22 cells) inside a coarse one
-  whose cells are ten times bigger. The Rust version uses a formula instead. Seen from the edge
-  of the grid, a crystal looks like a ball squashed or stretched to its own width and height, and
-  that problem has an exact solution. A dozen cells of air around the crystal then do as well as
-  sixty, to within 2%.
-- **Only 1/24 is computed**, as in the snowfakes.
+Verifies the $\sigma$-linearity proof in ~8 s. `kelly_boyer.rs` exploits 24-fold symmetry and uses an analytic
+oblate/prolate spheroid far-field boundary condition (matching a $5\times$ larger air box within 2%).

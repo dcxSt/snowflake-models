@@ -1,71 +1,62 @@
-<p>If every hexagon is replaced by a circle, a crystal depends only on the distance <var>r</var> from its axis and the
-height <var>z</var>, so a two-dimensional grid is enough to compute it in three dimensions. The arms and side branches are
-lost, but the competition between the basal faces and the prism sides remains. This is the model that Libbrecht
-(<a href="https://doi.org/10.1155/2013/174806">2013</a>) compares with crystals grown in the lab.</p>
+<p>Replacing hexagonal symmetry by axial symmetry reduces a three-dimensional crystal to coordinates
+(<var>r</var>, <var>z</var>) on a two-dimensional grid. Branching arms are absent, but basal–prism competition is
+preserved in 3D diffusion geometry. Libbrecht (<a href="https://doi.org/10.1155/2013/174806">2013</a>) used this model
+for direct comparison with laboratory crystals.</p>
 
 <figure class="main">
-<canvas class="square" id="plate" role="img" aria-label="The cross section of a crystal growing in moist air. Depending on the temperature it becomes a plate or a column."></canvas>
+<canvas class="square" id="plate" role="img" aria-label="Axial cross section of a growing cylindrical ice crystal whose habit depends on temperature and supersaturation."></canvas>
 <p class="said" id="said"></p>
-<figcaption><b>Figure 1.</b> Cross section of a round crystal with its axis upright. The diagram shows where plates and
-columns grow in the lab, and the dashed line is the humidity inside a cloud. Click in it to change the
-conditions.</figcaption>
+<figcaption><b>Figure 1.</b> Axial cross section (c-axis vertical). Click the inset Nakaya diagram to set temperature
+and supersaturation; the dashed line marks water saturation.</figcaption>
 <div class="controls" id="panel"></div>
 </figure>
 
 <h2>Nucleation barriers</h2>
-<p>A facet grows one molecular layer at a time. Single molecules on it soon evaporate again, so a new layer has to start
-from a small island, and these form much more easily in moist air. This gives</p>
+<p>Facet growth proceeds by two-dimensional nucleation of molecular layers, giving</p>
 <math display="block"><mi>α</mi><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><msub><mi>σ</mi><mn>0</mn></msub><mo>/</mo><msub><mi>σ</mi><mtext>surf</mtext></msub></mrow></msup><mo>.</mo></math>
-<p>Figure 2 shows the barrier <var>σ</var><sub>0</sub> for the two kinds of facet. Where the basal barrier is the higher
-one, the faces are slow and plates grow. Where the prism barrier is higher, columns grow. On wide facets
-(<a href="https://doi.org/10.1016/j.jcrysgro.2013.04.037">Libbrecht and Rickerby 2013</a>) the curves cross only
-once, near −8 °C. That gives columns at −15 °C, where the thinnest plates are found.</p>
-<p>The rim of a thin plate, however, is a facet only about 50 nm wide. Libbrecht’s idea is that molecules reach such a
-narrow strip from the corners next to it and help new layers to start, but only close to the temperature at which the
-facet begins to melt at its surface. That is about −4 °C for basal and −14 °C for prism facets. The barriers fitted to
-crystals with thin edges (<a href="https://arxiv.org/abs/2306.13087">Libbrecht 2023</a>) have a dip at both places, so that
-the curves cross three times, in the right order. At −15 °C the barrier on the rim falls from 3.5% to 0.19%.</p>
+<p>Plates grow where <var>σ</var><sub>0,basal</sub> &gt; <var>σ</var><sub>0,prism</sub>; columns grow where the
+reverse holds. Wide-facet measurements (<a href="https://doi.org/10.1016/j.jcrysgro.2013.04.037">Libbrecht and Rickerby
+2013</a>) cross only once near −8 °C, failing to produce thin plates at −15 °C. On a narrow facet such as a 50 nm plate
+rim, Libbrecht (<a href="https://arxiv.org/abs/2306.13087">2023</a>) proposes that barrier dips appear near each
+facet’s premelting onset (−4 °C basal, −14 °C prism), yielding three crossings in the observed order (Figure 2). At
+−15 °C, the prism rim barrier drops from 3.5% to 0.19%.</p>
 
 <figure class="wide">
 <div class="pair"><div id="wide"></div><div id="narrow"></div></div>
-<figcaption><b>Figure 2.</b> Barriers on wide and on narrow facets. The dots mark the temperature chosen in
-Figure 1.</figcaption>
+<figcaption><b>Figure 2.</b> Nucleation barriers <var>σ</var><sub>0</sub>(<var>T</var>) on wide and narrow facets;
+dots mark the temperature of Figure 1.</figcaption>
 </figure>
 
-<h2>Effect of supersaturation</h2>
-<p>New layers start near the corners of the crystal, where the air is moistest, and spread toward the middle of the facet.
-In dry air they get as far as the middle, and the facet stays flat. In moist air the middle falls behind. Columns then
-become hollow, and plates split into two.</p>
+<h2>Supersaturation dependence</h2>
+<p>Because corners sample higher <var>σ</var>, layers nucleate at edges and spread inward. At low supersaturation they
+reach the center and facets remain flat; at high supersaturation centers lag, producing hollow columns and split
+plates.</p>
 
 <figure class="wide">
 <div id="shapes"></div>
-<figcaption><b>Figure 3.</b> Crystals grown to a length or width of 22 µm, for increasing supersaturation at −5 °C (top)
-and −15 °C (bottom). Click on a plate to load its settings into Figure 1.</figcaption>
+<figcaption><b>Figure 3.</b> Cross sections grown to 22 µm at −5 °C (top) and −15 °C (bottom) for increasing
+<var>σ</var><sub>∞</sub>. Click any plate to load its conditions into Figure 1.</figcaption>
 </figure>
 
 <h2>Comparison with experiment</h2>
-<p>In 2015 Libbrecht and five colleagues grew crystals at −15 °C on the tips of thin ice needles and adjusted
-<var>σ</var><sub>0</sub> in the model until it matched the shape and growth speed of each one
-(<a href="https://arxiv.org/abs/1512.03389">preprint</a>):</p>
+<p>Libbrecht et al. (<a href="https://arxiv.org/abs/1512.03389">2015</a>) grew crystals at −15 °C on ice-needle tips
+and fitted <var>σ</var><sub>0</sub> in this model to match each crystal’s geometry and rim velocity:</p>
 <table>
-<thead><tr><th><var>σ</var><sub>∞</sub></th><th>Crystal</th><th><var>σ</var> at the rim</th><th>Fitted <var>σ</var><sub>0</sub></th></tr></thead>
+<thead><tr><th><var>σ</var><sub>∞</sub></th><th>Habit</th><th><var>σ</var><sub>rim</sub></th><th>Fitted <var>σ</var><sub>0</sub></th></tr></thead>
 <tbody>
 <tr><td>4.6%</td><td>block</td><td>0.47 ± 0.07%</td><td>1.5%</td></tr>
-<tr><td>7.0%</td><td>thick plate</td><td>not given</td><td>0.6%</td></tr>
+<tr><td>7.0%</td><td>thick plate</td><td>—</td><td>0.6%</td></tr>
 <tr><td>11.3%</td><td>thin plate</td><td>0.50 ± 0.05%</td><td>0.15%</td></tr>
 </tbody>
 </table>
-<p>At the rims of the first and the last crystal the air was equally moist. The temperature was the same, and so was the
-kind of facet, but <var>α</var> must have been 0.04 on the rim of the block and 0.7 on the rim of the plate. What remains
-is the width of the rim. With a barrier that decreases on narrow facets the model reproduces all three crystals.</p>
-<p>The supersaturation was measured with the needle itself. Its bare sides are so large that their growth depends only on
-the air, like that of a <a href="../spherical-automaton/">large sphere</a>.</p>
+<p>The block and thin plate experienced essentially identical temperature and rim supersaturation yet required
+<var>α</var> ≈ 0.04 and <var>α</var> ≈ 0.7 respectively, leaving rim width as the distinguishing variable. Ambient
+supersaturation was calibrated from the diffusion-limited growth of the needle shank
+(<a href="../spherical-automaton/">section 4</a>).</p>
 
 <h2>Limitations</h2>
-<p>The model on this page uses the barriers for narrow facets everywhere, even on wide ones. Libbrecht’s version lets the
-barrier depend on the width.</p>
-<p>On a square grid a slanted surface is a staircase. A cell in the corner of a step has ice on two sides, but it is
-counted as √2 sides, the length of its diagonal. Then flat surfaces and 45° slopes grow at the right speed and other
-directions up to 8% too fast. Smaller cells do not reduce this error, because the staircase looks the same at any scale.
-Measured this way, the circumference of a circle is 3.31 times its diameter. The facets, which control the growth, are
-directions that the grid gets right.</p>
+<p>The implementation here applies narrow-facet barriers uniformly rather than coupling <var>σ</var><sub>0</sub> to
+facet width as in Libbrecht’s full model. On a Cartesian (<var>r</var>, <var>z</var>) grid, oblique surfaces form
+staircases; weighting diagonal corners by √2 makes 0°, 45°, and 90° exact while intermediate angles grow up to 8% too
+fast regardless of grid resolution (yielding an effective circle circumference of 3.31<var>D</var>). Basal and prism
+facets align with the grid axes and avoid this error.</p>

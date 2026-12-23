@@ -42,7 +42,7 @@ const film = new Film(plate, {
     });
     scaleBar(pen, { width, height: plate.height }, scale);
     const [a, b] = balls;
-    find('said').textContent = `After ${duration(time)} the radii are ${number(a.radius, 2)} and ${number(b.radius, 2)} µm, and the speeds ${number(a.speed)} and ${number(b.speed)} µm/s. One ring is ${number(interval / unit)} ${unit > 1 ? 'min' : 's'}.`;
+    find('said').innerHTML = `<var>t</var> = ${duration(time)} · <var>R</var> = ${number(a.radius, 2)}, ${number(b.radius, 2)} µm · <var>v</var> = ${number(a.speed)}, ${number(b.speed)} µm/s · ring = ${number(interval / unit)} ${unit > 1 ? 'min' : 's'}`;
     chart.dots = balls.map((ball, i) => ({ x: ball.radius, y: ball.speed, style: i + 1 }));
     chart.draw();
   },

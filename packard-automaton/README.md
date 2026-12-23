@@ -1,10 +1,11 @@
-# Packard's automaton
+# 2. Packard's automaton
 
-**[Watch it grow in your browser](https://dcxst.github.io/snowflake-models/packard-automaton/)** · [`packard.py`](packard.py),
-26 lines · [`packard.rs`](packard.rs), the version behind the website
+[Interactive version](https://dcxst.github.io/snowflake-models/packard-automaton/) ·
+[`packard.py`](packard.py) (26 lines) · [`packard.rs`](packard.rs)
 
-A vapor cell freezes if exactly one of its six neighbors is ice. That is the whole
-model. It has no temperature, no humidity and no air.
+Norman Packard's 1984 cellular automaton omits vapor transport completely. On a hexagonal lattice, an empty cell
+freezes if exactly one of its six neighbors is frozen; frozen cells remain ice permanently. This encodes
+tip-favored growth locally: cells ahead of tips have one frozen neighbor, while cells along edges have two.
 
 ```python
 from collections import Counter
@@ -17,7 +18,7 @@ for step in range(1, 8):
     print(step, len(ice))
 ```
 
-It prints 7, 13, 31, 37, 55, 85, 127. The first four steps can be checked by eye:
+The first four steps from a single seed:
 
 ```text
      step 1               step 2               step 3               step 4
@@ -33,76 +34,50 @@ It prints 7, 13, 31, 37, 55, 85, 127. The first four steps can be checked by eye
     . . . . .            . . . . .            . . . . .            # . . . #
 ```
 
-Norman Packard's reasoning was that growth favors tips. A cell with one frozen neighbor
-is just off a tip, so it freezes. A cell with two lies along an edge, so it doesn't.
-Ice never melts here, so that cell stays empty for good.
+## Power-of-two periodicity
 
-## It keeps starting over
+At steps $n = 2^k - 1$ ($1, 3, 7, 15, 31, \dots$), the bounding outline closes into a complete hexagon with
+frozen density $\approx 0.64$. On step $2^k$ only the six corner cells freeze, restarting the cycle. One third
+through each cycle the outline approximates a Koch snowflake.
 
-After 1, 3, 7, 15, 31… steps, one less than each power of two, the outline is a complete
-hexagon. On the next step only six corner cells grow, and the crystal starts again from
-those. A third of the way to the next hexagon, the outline is closing in on a version of
-the Koch snowflake.
+<img src="img/cycle.png" width="780" alt="Steps 63, 85, and 127 at fixed scale">
 
-<img src="img/cycle.png" width="800" alt="Three stages of the crystal at the same scale. At step 63 it is a hexagon, at step 85 a hexagon with a Koch-like bud on each corner, and at step 127 a hexagon twice as wide.">
+*Rule `{1}` at steps 63, 85, and 127 at fixed scale. Newer ice is lighter.*
 
-*The rule above at three moments, all at the same scale. Lighter cells froze later.*
+## Asymptotic densities of the sixteen rules
 
-## The proof that beat the computer
+Requiring freezing on 1 neighbor and forbidding it on 2 leaves $2^4 = 16$ rules over $\{3, 4, 5, 6\}$.
+[Gravner and Griffeath (2006)](https://www.math.ucdavis.edu/~gravner/hl.pdf) proved that every rule converges to
+a seed-independent asymptotic density:
 
-This rule has 15 siblings. Always freeze on one neighbor, never on two, and choose what
-happens with three, four, five or six. Stephen Wolfram showed one of them in *Scientific
-American* in 1984 and wrote that "the only practical way to generate the pattern is by
-computer simulation."
-
-In 2006 Janko Gravner and David Griffeath
-[proved where all 16 end up](https://www.math.ucdavis.edu/~gravner/hl.pdf). Each one
-fills a fixed share of the plane, whatever shape you start from:
-
-| Freezes on | Share of cells frozen in the end |
+| Freezing neighbors | Asymptotic density |
 | --- | --- |
-| 1 | about 0.6353 |
-| 1 or 3 | exactly 5/6 |
-| 1, 3 or 4 | exactly 21/22, or 0.9545 |
-| 1 or 4 | about 0.9689 |
-| 1, 4, 5 or 6 | more than 0.9999994, but less than 1 |
+| 1 | $\approx 0.6353$ |
+| 1, 3 | $5/6$ (exact) |
+| 1, 3, 4 | $21/22 \approx 0.9545$ (exact) |
+| 1, 4 | $\approx 0.9689$ |
+| 1, 4, 5, 6 | $> 0.9999994$, strictly $< 1$ |
 
-Two of these are strange. Going from "1 or 4" to "1, 3 or 4" gives a cell one more way
-to freeze, and the crystal ends up *emptier*.
+Density is non-monotonic: adding 3 to `{1, 4}` reduces density from $0.9689$ to $21/22$. Rule `{1, 4, 5, 6}`
+appears solid from a single seed at any renderable scale, yet leaves holes past diameter $2^{30}$ cells.
 
-The last row is a warning. Start that rule from one cell and it seems to fill the plane
-solid, for as long as you care to watch. The proof says it leaves holes. The first one
-can't appear until the crystal is more than 2³⁰ cells across, which is about a billion.
+## Limitations
 
-## Is it a snowflake?
+As [Gravner and Griffeath (2008)](https://doi.org/10.1016/j.physd.2007.09.008) note, real snow crystals do not
+branch below $\sim 1\,\mu\text{m}$, initiate branching at lagging facet centers rather than hexagon corners, and
+do not periodically close back into solid hexagonal envelopes. Without a vapor field, non-local diffusive
+screening is absent ([`simple-automaton`](../simple-automaton)).
 
-It has the look, and Wolfram later argued that real snowflakes also alternate between
-branched and faceted shapes. Gravner and Griffeath
-[disagree](https://doi.org/10.1016/j.physd.2007.09.008), for three reasons. A real
-crystal doesn't branch at all until it is about a micron across. Its first instability
-starts in the middle of a facet, not at the corners. And its main arms outrun their side
-branches, so there is little sign of the outline closing up again and again.
+## Running and verification
 
-What's missing is the air. A real corner wins because it reaches fresher vapor, and
-that is what [`simple-automaton`](../simple-automaton) adds. It is a simpler version of
-another model in the same paper by Packard, one where cells hold a varying amount of
-water.
+```sh
+python packard.py
+```
 
-## Running it
+Runs in ~1 s and saves `packard.png` (edit `freezes_on` at the top to switch rules). `cargo test` checks:
 
-`python packard.py` takes a second and saves `packard.png`. Change `freezes_on` at the top to
-try any of the other rules.
-
-So much is known exactly about this model that it is easy to check, and `cargo test` does:
-
-- **Counts.** 1, 7, 13, 31, 37, 55, 85, 127, 133, 151, 181, 235…, which is
-  [OEIS A151723](https://oeis.org/A151723). That page cites a 1962 paper by Stanislaw
-  Ulam, two decades before Packard, and still wishes for a recurrence.
-- **Outline.** The outer ring is completely frozen after 2ⁿ − 1 steps, whichever of the
-  16 rules you pick.
-- **Density.** After 511 steps "1 or 3" covers 0.8330 of its hexagon and "1, 3 or 4" covers
-  0.9545, against 5/6 and 21/22 in the end.
-
-The Rust version is fast because of one observation: nothing can change for a cell unless one
-of its neighbors has just frozen. So each step only looks around the cells that froze in the
-last one.
+- Frozen counts against [OEIS A151723](https://oeis.org/A151723) ($1, 7, 13, 31, 37, 55, 85, 127, \dots$;
+  originally noted by Stanislaw Ulam in 1962).
+- Complete hexagonal boundary at $n = 2^k - 1$ for all 16 rules.
+- Empirical densities at step 511 against exact limits ($0.8330$ vs $5/6$ for `{1, 3}`; $0.9545$ vs $21/22$ for
+  `{1, 3, 4}`).

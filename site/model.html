@@ -20,19 +20,24 @@ $links
 </header>
 
 <main>
-<h1>$number. $title</h1>
+<h1><span class="num">$number.</span> $title</h1>
 $text
 
-<h2 id="code">Code</h2>
-<p>This is the Python version, <a href="$github/blob/master/$slug/$program.py"><code>$program.py</code></a>. The
-figures on this page come from the Rust version, <a href="$github/blob/master/$slug/$program.rs"><code>$program.rs</code></a>
-($rust_lines lines), compiled to WebAssembly. The
-<a href="$github/blob/master/$slug/README.md">README</a> has more details.</p>
+<h2 id="code">Implementation</h2>
+<p>Python reference: <a href="$github/blob/master/$slug/$program.py"><code>$program.py</code></a> ($py_lines lines).
+Figures on this page run the Rust port
+<a href="$github/blob/master/$slug/$program.rs"><code>$program.rs</code></a> ($rust_lines lines) compiled to WebAssembly.
+Further notes are in the <a href="$github/blob/master/$slug/README.md">README</a>.</p>
+<details class="listing">
+<summary>Show <code>$program.py</code> ($py_lines lines)</summary>
 <pre><code>$python</code></pre>
+</details>
 </main>
 
 <footer>
-<p>$onward</p>
+<span>$backward</span>
+<span><a href="../">Contents</a></span>
+<span>$onward</span>
 </footer>
 </body>
 </html>

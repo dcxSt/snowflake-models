@@ -1,76 +1,69 @@
-<p>Janko Gravner and David Griffeath, both mathematicians, call the crystals of this model <i>snowfakes</i>
-(<a href="https://doi.org/10.1103/PhysRevE.79.011601">2009</a>,
-<a href="https://arxiv.org/abs/0711.4020">preprint</a>). Space is a stack of hexagonal grids. Next to the ice a cell can
-hold water in two forms, as vapor and as a film that is not frozen yet. With suitable parameters the crystals have ridges,
-hollow ends and double plates like real ones.</p>
+<p>Janko Gravner and David Griffeath (<a href="https://doi.org/10.1103/PhysRevE.79.011601">2009</a>,
+<a href="https://arxiv.org/abs/0711.4020">preprint</a>) modeled three-dimensional <em>snowfakes</em> on a vertical stack
+of hexagonal grids. Boundary cells store two mass variables: diffusive vapor <var>d</var> and quasi-liquid boundary
+mass <var>b</var>. Appropriate parameter sets reproduce ridges, hollow columns, and double plates.</p>
 
 <figure class="main">
-<canvas class="square turns" id="plate" role="img" aria-label="A six-armed crystal in three dimensions. Drag it to turn it around."></canvas>
+<canvas class="square turns" id="plate" role="img" aria-label="Three-dimensional six-armed crystal. Drag to rotate."></canvas>
 <p class="said" id="said"></p>
-<figcaption><b>Figure 1.</b> A crystal grown from a flat seed of 19 cells. Drag it to turn it. Ice that froze later is
-lighter.</figcaption>
+<figcaption><b>Figure 1.</b> Crystal grown from a 19-cell planar seed. Drag to rotate; newer ice is lighter.</figcaption>
 <div class="controls" id="panel"></div>
 </figure>
 
-<h2>Rule</h2>
-<p>Let <var>d</var> be the vapor in a cell and <var>b</var> its film. Every step applies the following in order, where
-<var>d</var><sub>1</sub> to <var>d</var><sub>6</sub> is the vapor in the neighbors. Ice sends vapor back, so a frozen
-neighbor counts with the value of the cell itself.</p>
+<h2>Update rule</h2>
+<p>Each step applies five operations in order. Frozen neighbors reflect vapor back (contributing the cell’s own value
+<var>d</var>).</p>
 <table>
-<tr><td>Diffusion within the layer</td><td><math><mi>d</mi><mo>←</mo><mfrac><mn>1</mn><mn>7</mn></mfrac><mrow><mo stretchy="false">(</mo><mi>d</mi><mo>+</mo><msub><mi>d</mi><mn>1</mn></msub><mo>+</mo><mo>…</mo><mo>+</mo><msub><mi>d</mi><mn>6</mn></msub><mo stretchy="false">)</mo></mrow></math></td></tr>
-<tr><td>Diffusion between layers</td><td><math><mi>d</mi><mo>←</mo><mfrac><mn>4</mn><mn>7</mn></mfrac><mi>d</mi><mo>+</mo><mfrac><mn>3</mn><mn>14</mn></mfrac><mrow><mo stretchy="false">(</mo><msub><mi>d</mi><mtext>above</mtext></msub><mo>+</mo><msub><mi>d</mi><mtext>below</mtext></msub><mo stretchy="false">)</mo></mrow></math></td></tr>
+<thead><tr><th>Stage</th><th>Update</th></tr></thead>
+<tbody>
+<tr><td>In-plane diffusion</td><td><math><mi>d</mi><mo>←</mo><mfrac><mn>1</mn><mn>7</mn></mfrac><mrow><mo stretchy="false">(</mo><mi>d</mi><mo>+</mo><msub><mi>d</mi><mn>1</mn></msub><mo>+</mo><mo>…</mo><mo>+</mo><msub><mi>d</mi><mn>6</mn></msub><mo stretchy="false">)</mo></mrow></math></td></tr>
+<tr><td>Vertical diffusion</td><td><math><mi>d</mi><mo>←</mo><mfrac><mn>4</mn><mn>7</mn></mfrac><mi>d</mi><mo>+</mo><mfrac><mn>3</mn><mn>14</mn></mfrac><mrow><mo stretchy="false">(</mo><msub><mi>d</mi><mtext>above</mtext></msub><mo>+</mo><msub><mi>d</mi><mtext>below</mtext></msub><mo stretchy="false">)</mo></mrow></math></td></tr>
 <tr><td>Freezing</td><td><math><mi>b</mi><mo>←</mo><mi>b</mi><mo>+</mo><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>κ</mi><mo stretchy="false">)</mo></mrow><mi>d</mi><mo>,</mo><mspace width=".6em"/><mi>d</mi><mo>←</mo><mi>κ</mi><mi>d</mi></math></td></tr>
-<tr><td>Attachment</td><td>the cell turns to ice if <math><mi>b</mi><mo>≥</mo><mi>β</mi></math></td></tr>
+<tr><td>Attachment</td><td>freeze cell if <math><mi>b</mi><mo>≥</mo><mi>β</mi></math></td></tr>
 <tr><td>Melting</td><td><math><mi>d</mi><mo>←</mo><mi>d</mi><mo>+</mo><mi>μ</mi><mi>b</mi><mo>,</mo><mspace width=".6em"/><mi>b</mi><mo>←</mo><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>μ</mi><mo stretchy="false">)</mo></mrow><mi>b</mi></math></td></tr>
+</tbody>
 </table>
-<p>The last three only apply to cells that touch the ice. Their parameters <var>κ</var>, <var>β</var> and <var>μ</var>
-depend on how many of the six neighbors in the layer are frozen (one, two, or at least three) and on whether there is ice
-above or below, which makes seven cases. In Figure 1 a cell on top of a flat face freezes at <var>β</var> = 2.5, one against
-a side at 2, and one with three frozen neighbors at 1. Corners therefore fill first, and the facets stay flat.</p>
+<p>The last three stages act only on boundary cells. Coefficients <var>κ</var>, <var>β</var>, and <var>μ</var> vary
+across seven local neighborhood classes (1, 2, or ≥ 3 in-plane ice neighbors, with or without vertical ice). In Figure 1,
+<var>β</var> = 2.5 on a basal face, 2 on a prism side, and 1 at an inner corner, so corners fill first and facets
+remain flat.</p>
 
 <h2>Vapor density</h2>
-<p>The crystals in Figure 2 differ only in the density <var>ρ</var> of the vapor at the start. In dense vapor the arms are
-covered with side branches. With half as much, the crystal is a star with a plate at the end of every arm.</p>
+<p>Varying the initial vapor density <var>ρ</var> shifts the habit from dense ferns to broad-tipped stars (Figure 2).</p>
 <figure class="wide">
 <div id="densities"></div>
-<figcaption><b>Figure 2.</b> Crystals grown to a radius of 60 cells. Click on a plate to load its settings into
-Figure 1.</figcaption>
+<figcaption><b>Figure 2.</b> Growth to radius 60 cells across initial vapor density <var>ρ</var>. Click any plate to load
+into Figure 1.</figcaption>
 </figure>
 
 <h2>Melting</h2>
-<p>Melting returns a little vapor everywhere on the surface. For the tips, which reach into moist air, the loss is small.
-Between the branches there is so little vapor that it stops the growth. Without this step the gaps fill up, and Gravner and
-Griffeath write that it then “seems impossible to avoid an excessive density of branches”.</p>
+<p>The melting fraction <var>μ</var> returns boundary mass to vapor everywhere. Exposed tips in moist air are barely
+affected, whereas vapor-depleted bays stall, pruning excessive branching. Without melting (<var>μ</var> = 0), Gravner
+and Griffeath note it “seems impossible to avoid an excessive density of branches”.</p>
 <figure class="wide">
 <div id="melting"></div>
-<figcaption><b>Figure 3.</b> The second crystal of Figure 2 for different amounts of melting.</figcaption>
+<figcaption><b>Figure 3.</b> Second crystal of Figure 2 across melting parameter <var>μ</var>.</figcaption>
 </figure>
 
-<h2>Thickness of the seed</h2>
-<p>With the parameters of Figure 1 a seed that is one cell thick becomes a single plate with ridges on the outside. If it is
-three cells thick, its top and bottom reach moister air than the layer between them. They grow into two separate plates, and
-the ridges are on the inside, where the plates face each other. Many real snowflakes are double plates like this, which is
-easy to miss from above.</p>
+<h2>Seed thickness</h2>
+<p>Under the parameters of Figure 1, a single-layer seed forms one plate with exterior ridges, whereas a three-layer seed
+splits into two parallel plates with ridges facing inward, as seen in many natural double plates.</p>
 <figure class="wide">
 <div id="seeds"></div>
-<figcaption><b>Figure 4.</b> Two crystals, one grown from a seed of one layer and the other from a seed of
-three.</figcaption>
+<figcaption><b>Figure 4.</b> One-layer versus three-layer seeds, whole and in cross section.</figcaption>
 </figure>
 
-<h2>Other shapes</h2>
-<p>Lower thresholds on the faces than on the sides give columns, and the ends become hollow. If the parameters change while
-the crystal grows, a column can get a plate at each end. Real capped columns form when a crystal falls into air of a
-different temperature.</p>
+<h2>Additional habits</h2>
+<p>Lowering basal relative to prism thresholds yields hollow columns; switching parameters mid-growth produces capped
+columns.</p>
 <figure class="wide">
 <div id="others"></div>
-<figcaption><b>Figure 5.</b> Four crystals with parameters from the paper. For the capped column they change once it is 61
-layers long.</figcaption>
+<figcaption><b>Figure 5.</b> Four parameter sets from the paper; the capped column switches parameters at height 61
+layers.</figcaption>
 </figure>
 
 <h2>Limitations</h2>
-<p>There are 23 parameters, seven each for <var>κ</var>, <var>β</var> and <var>μ</var>, the density <var>ρ</var>, and a
-drift of the vapor that imitates falling. None of them has a measured value for ice, and the authors call the choice “an
-arduous and imprecise task”. The pictures show what the rule can do, but they are weak evidence that ice follows it.</p>
-<p>The vapor is only about ten times less dense than the ice. In air the ratio is about a million, and the vapor has
-settled long before the crystal changes. Here a crystal grows to a radius of 350 cells in 70,000 steps, while the vapor
-spreads about 300 cells.</p>
+<p>The model has 23 parameters (seven each for <var>κ</var>, <var>β</var>, <var>μ</var>, plus <var>ρ</var> and a
+vertical drift) with no direct link to measured ice properties; the authors describe tuning them as “an arduous and
+imprecise task”. Moreover, the vapor-to-ice density ratio is ~0.1 rather than 10<sup>−6</sup>, so diffusion lags growth
+(a crystal reaches radius 350 cells in 70,000 steps while vapor diffuses ~300 cells).</p>

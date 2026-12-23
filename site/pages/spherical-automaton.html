@@ -1,57 +1,54 @@
-<p>A sphere of ice is the one crystal for which the <a href="../">growth equations</a> have a simple exact solution. It
-shows at what size the growth changes from being limited by the surface to being limited by the air, and it serves as a
-check on the numerical models.</p>
+<p>An isotropic ice sphere is the simplest geometry for which the <a href="../">vapor-growth equations</a> admit an
+exact closed-form solution. It defines the crossover between surface-limited and diffusion-limited growth and serves as
+a benchmark for numerical solvers.</p>
 
 <figure class="main">
-<canvas id="plate" style="aspect-ratio: 2" role="img" aria-label="Cross sections of two growing spheres side by side. In the left one, where every molecule sticks, the growth rings get closer together toward the outside. In the right one they are evenly spaced at first."></canvas>
+<canvas id="plate" style="aspect-ratio: 2" role="img" aria-label="Cross sections of two growing spheres with different attachment coefficients, showing equal-time growth rings and surrounding supersaturation."></canvas>
 <p class="said" id="said"></p>
-<figcaption><b>Figure 1.</b> Cross sections of two spheres that differ only in <var>α</var>. The rings are equal
-intervals of time, and the gray around the spheres is the supersaturation.</figcaption>
+<figcaption><b>Figure 1.</b> Cross sections of two spheres differing only in <var>α</var>. Contours mark equal time
+intervals; gray shading shows supersaturation.</figcaption>
 <div class="controls" id="panel"></div>
 </figure>
 
 <h2>Exact solution</h2>
-<p>Around a sphere of radius <var>R</var>, the solution of ∇<sup>2</sup><var>σ</var> = 0 is</p>
+<p>Outside a sphere of radius <var>R</var>, the radially symmetric solution of ∇<sup>2</sup><var>σ</var> = 0 is</p>
 <math display="block"><mi>σ</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>σ</mi><mo>∞</mo></msub><mo>−</mo><mo stretchy="false">(</mo><msub><mi>σ</mi><mo>∞</mo></msub><mo>−</mo><msub><mi>σ</mi><mtext>surf</mtext></msub><mo stretchy="false">)</mo><mspace width=".15em"/><mfrac><mi>R</mi><mi>r</mi></mfrac><mo>.</mo></math>
-<p>The vapor that diffuses to the surface has to equal the vapor that attaches there. This fixes
-<var>σ</var><sub>surf</sub>, and with it the growth speed</p>
+<p>Matching the diffusive vapor flux at <var>r</var> = <var>R</var> to the kinetic attachment flux fixes
+<var>σ</var><sub>surf</sub> and yields</p>
 <div class="equation"><math displaystyle="true"><mi>v</mi><mo>=</mo><mfrac><mrow><mi>α</mi><mspace width=".1em"/><msub><mi>α</mi><mtext>diff</mtext></msub></mrow><mrow><mi>α</mi><mo>+</mo><msub><mi>α</mi><mtext>diff</mtext></msub></mrow></mfrac><mspace width=".15em"/><msub><mi>v</mi><mtext>kin</mtext></msub><mspace width=".1em"/><msub><mi>σ</mi><mo>∞</mo></msub><mspace width="1.4em"/></math><math displaystyle="true"><mtext>with</mtext><mspace width="1em"/><msub><mi>α</mi><mtext>diff</mtext></msub><mo>=</mo><mfrac><msub><mi>X</mi><mn>0</mn></msub><mi>R</mi></mfrac><mo>.</mo></math></div>
-<p>The two coefficients combine like conductances in series, so the smaller one controls the growth. They are equal at
-<var>R</var> = <var>X</var><sub>0</sub>/<var>α</var>, which is 15 µm for <var>α</var> = 0.01.</p>
+<p>The two rates add like conductances in series, so the smaller dominates. The crossover lies at
+<var>R</var> = <var>X</var><sub>0</sub>/<var>α</var> (15 µm for <var>α</var> = 0.01 in standard air).</p>
 
 <figure>
 <div id="speeds"></div>
-<figcaption><b>Figure 2.</b> Exact growth speed for the two values of <var>α</var> in Figure 1. The dots follow the
-spheres.</figcaption>
+<figcaption><b>Figure 2.</b> Exact growth velocity <var>v</var>(<var>R</var>) for both spheres in Figure 1; dots track
+the current radii.</figcaption>
 </figure>
 
-<p>Reducing <var>α</var> from 1 to 0.01 makes a sphere of 1 µm grow 13.5 times more slowly, one of 10 µm 2.4 times and
-one of 100 µm only 1.14 times. A molecule that bounces off a large sphere will probably hit it again before it wanders
-away. A surface that rejects 99 of 100 hits still ends up with most of the molecules that reach it.</p>
-<p>This makes <var>α</var> hard to measure. The growth of a large crystal in ordinary air depends almost entirely on the
-air. Libbrecht and Rickerby (<a href="https://doi.org/10.1016/j.jcrysgro.2013.04.037">2013</a>) therefore used crystals of
-3 to 30 µm at about 3% of atmospheric pressure, where <var>X</var><sub>0</sub> is 30 times longer.</p>
+<p>Lowering <var>α</var> from 1 to 0.01 slows a 1 µm sphere by 13.5×, a 10 µm sphere by 2.4×, and a 100 µm sphere by
+only 1.14×. A molecule rebounding from a large sphere diffuses back and strikes repeatedly until it sticks, masking
+surface kinetics. To isolate <var>α</var>, Libbrecht and Rickerby
+(<a href="https://doi.org/10.1016/j.jcrysgro.2013.04.037">2013</a>) grew 3–30 µm crystals at ~3% of atmospheric
+pressure, lengthening <var>X</var><sub>0</sub> thirtyfold.</p>
 
-<h2>What <var>X</var><sub>0</sub> means</h2>
-<p>The length <var>X</var><sub>0</sub> is defined as (<var>c</var><sub>sat</sub>/<var>c</var><sub>ice</sub>)
-<var>D</var>/<var>v</var><sub>kin</sub>, where <var>c</var><sub>sat</sub>/<var>c</var><sub>ice</sub> is the density of
-saturated vapor relative to ice and <var>D</var> the diffusion constant. By kinetic theory <var>v</var><sub>kin</sub> is
-the same ratio times <var>v̄</var>/4, where <var>v̄</var> is the mean speed of the molecules, and <var>D</var> is roughly
-<var>λv̄</var>/3, where <var>λ</var> is the mean free path. The densities cancel, and</p>
+<h2>Physical meaning of <var>X</var><sub>0</sub></h2>
+<p>By definition <var>X</var><sub>0</sub> = (<var>c</var><sub>sat</sub>/<var>c</var><sub>ice</sub>)
+<var>D</var>/<var>v</var><sub>kin</sub>. Since kinetic theory gives
+<var>v</var><sub>kin</sub> = (<var>c</var><sub>sat</sub>/<var>c</var><sub>ice</sub>)<var>v̄</var>/4 and
+<var>D</var> ≈ <var>λv̄</var>/3 (with mean molecular speed <var>v̄</var> and mean free path <var>λ</var>), the density
+ratio cancels:</p>
 <math display="block"><msub><mi>X</mi><mn>0</mn></msub><mo>=</mo><mfrac><mrow><mn>4</mn><mi>D</mi></mrow><mover accent="true"><mi>v</mi><mo stretchy="false">¯</mo></mover></mfrac><mo>≈</mo><mfrac><mn>4</mn><mn>3</mn></mfrac><mi>λ</mi><mo>.</mo></math>
-<p>So <var>α</var><sub>diff</sub> is, up to a factor close to one, the mean free path divided by the radius of the
-crystal.</p>
+<p>Thus <var>α</var><sub>diff</sub> is essentially the vapor mean free path divided by crystal radius.</p>
 
-<h2>Spheres and branches</h2>
-<p>A sphere that is limited by diffusion slows down as it grows, because it has to draw its vapor from ever further away:
-<var>R</var><sup>2</sup> = 2<var>X</var><sub>0</sub><var>v</var><sub>kin</sub><var>σ</var><sub>∞</sub><var>t</var>. In air
-at 20% supersaturation it takes 23 hours to reach a radius of 1 mm. The arm of a stellar snow crystal grows 1 mm in about
-17 minutes. Its tip has a radius of about 1 µm no matter how long the arm is, and so it keeps the speed of a very small
-crystal.</p>
+<h2>Scaling of spheres versus dendrites</h2>
+<p>In the diffusion-limited regime, <var>R</var><sup>2</sup> = 2<var>X</var><sub>0</sub><var>v</var><sub>kin</sub><var>σ</var><sub>∞</sub><var>t</var>.
+At −15 °C and <var>σ</var><sub>∞</sub> = 20%, a sphere needs 23 hours to reach <var>R</var> = 1 mm. A stellar dendrite
+arm covers 1 mm in ~17 minutes because its tip retains a ~1 µm radius of curvature and therefore maintains the high
+diffusion conductance of a microscopic crystal.</p>
 
-<h2>Numerical version</h2>
-<p>The program divides the air into thin spherical shells and solves for the steady state of <var>σ</var>. Then it freezes
-the shell next to the ice, moves the clock forward by the thickness of the shell divided by <var>v</var>, and solves again.
-Letting the crystal set the clock avoids following the vapor in time, which would take millions of steps per shell because
-the vapor is a million times less dense than the ice. With shells of 0.1 µm, the speed at a radius of 10 µm comes out as
-0.294 µm/s for <var>α</var> = 1 and <var>σ</var><sub>∞</sub> = 10%. The exact value is 0.297 µm/s.</p>
+<h2>Numerical scheme</h2>
+<p>Air is discretized into concentric shells of thickness Δ<var>r</var>. At each step, the solver finds the steady-state
+<var>σ</var> profile, freezes the innermost shell, and advances time by Δ<var>r</var>/<var>v</var>, avoiding the
+prohibitive time steps required to integrate vapor diffusion explicitly. With Δ<var>r</var> = 0.1 µm at
+<var>R</var> = 10 µm (<var>α</var> = 1, <var>σ</var><sub>∞</sub> = 10%), the numerical velocity is 0.294 µm/s against
+the exact 0.297 µm/s.</p>

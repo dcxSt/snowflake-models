@@ -27,8 +27,8 @@ const film = new Film(plate, {
       pen.stroke();
     }
     const { arm, froze, steps } = flake, pace = froze[arm] - froze[arm - 1];
-    find('said').textContent = `Step ${number(steps)}. The arms are ${arm} cells long`
-      + (arm > 4 ? `, the last cell took ${pace} step${pace === 1 ? '' : 's'}, and ${Math.round(100 * flake.fills)}% of the hexagon around them is ice.` : '.');
+    find('said').textContent = `Step ${number(steps)} · arm ${arm} cells`
+      + (arm > 4 ? ` · ${pace} step${pace === 1 ? '' : 's'}/cell · ${Math.round(100 * flake.fills)}% filled` : '');
   },
 });
 
