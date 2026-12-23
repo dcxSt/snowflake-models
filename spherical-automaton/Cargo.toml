@@ -1,0 +1,8 @@
+[package]
+name = "sphere"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+path = "sphere.rs"
+crate-type = ["cdylib", "rlib"]

@@ -1,0 +1,8 @@
+[package]
+name = "packard"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+path = "packard.rs"
+crate-type = ["cdylib", "rlib"]

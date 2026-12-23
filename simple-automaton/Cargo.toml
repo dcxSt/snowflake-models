@@ -1,0 +1,8 @@
+[package]
+name = "reiter"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+path = "reiter.rs"
+crate-type = ["cdylib", "rlib"]

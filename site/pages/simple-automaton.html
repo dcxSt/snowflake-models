@@ -1,0 +1,66 @@
+<h2>The rule</h2>
+<p>Every hexagon on the plate holds some water. One with 1 or more is ice, and the rest is vapor.
+At each step:</p>
+<ol>
+  <li><b>Collect.</b> Ice, and every cell that touches ice, keeps all the water it has and gains a
+  little extra, γ.</li>
+  <li><b>Spread.</b> Everywhere else, the water evens out with the six neighbors.</li>
+</ol>
+<p>So vapor that drifts into a cell beside the ice is stuck there. When that cell reaches 1 it
+freezes, and then <em>its</em> neighbors are the ones that touch ice.</p>
+<button data-try="zoom">Zoom in and read the numbers</button>
+<p>The first ring starts at 0.35. Each of its cells gets 0.071 from each of the three neighbors
+that hold vapor, plus the 0.001, which makes 0.56. Then it climbs through 0.71, 0.84 and 0.96, and
+freezes on step 5.</p>
+
+<h2>Why it grows arms</h2>
+<p>Count neighbors around a solid hexagon of ice. A cell along a flat side touches two cells of
+free vapor. A cell just off a corner touches three. So the corners collect 50% more from the very
+first step. They freeze sooner, stick out into fresher air, and collect more still.</p>
+<button data-try="corners">Watch the corners win</button>
+<p>The dark halo is air that the crystal has already drained. Everything the arms compete for is
+outside it. Take the vapor away and feed only the surface, and there is nothing to win by sticking
+out.</p>
+<button data-try="dry">Take away the vapor</button>
+
+<h2>No two alike, but six the same</h2>
+<p>How does each arm of a snowflake know what the other five are doing? It doesn’t. They only share
+the same weather. A flake falls through moister and drier air, and every change is written into all
+six arms at once. The next flake takes another path and gets another story.</p>
+<button data-try="weather">Let it fall through changing weather</button>
+<p>If that is right, a flake with different weather on one side should come out lopsided. Press on
+the plate to breathe on it.</p>
+<button data-try="breath">Breathe on the right side</button>
+
+<h2>Arms that keep perfect time</h2>
+<p>Look at the pace under the plate. With β at 0.35, every new cell at the tip of an arm takes 13
+steps. That isn’t an average. It is 13 every single time, and it stays 13 if you nudge β.</p>
+<p>The reason is that a cell never hands on its leftovers. Whatever it collects past 1 stays put,
+so each new cell starts from the same position as the last, and a fraction of a step is always
+rounded up. The arm can take 13 steps per cell or 12, but nothing in between.</p>
+<div class="tries">
+  <button data-try="twelve">A little more vapor: 12</button>
+  <button data-try="one">Much more: 1</button>
+</div>
+<p>At 1 step per cell nothing can go any faster, and the grid itself takes over the design. Real
+arms have no such limit. Their speed goes up in proportion to the supersaturation.</p>
+
+<h2>A family portrait</h2>
+<canvas id="family" class="wide" style="aspect-ratio: 7 / 4.3" role="img" aria-label="Twenty-eight small flakes in a grid. With no vapor they are solid hexagons. With more they turn into stars, then ferns, then lacy plates."></canvas>
+<p class="note">Vapor in the air increases to the right, and extra water at the surface increases
+upward. These are growing on this page as well. Pick one to put it on the plate.</p>
+
+<h2>Break it</h2>
+<p>α says how fast vapor spreads, and it has a hard limit of 8/3, or about 2.67. Past that, the
+averaging overshoots. Every ripple in the vapor comes back stronger, until ice starts to freeze out
+of thin air.</p>
+<button data-try="broken">Set α to 2.73</button>
+
+<h2>Where it parts ways with ice</h2>
+<ul>
+  <li><b>Every surface is equally sticky.</b> On real ice a smooth facet can be 100 times slower
+  than a rough corner, and <a href="../#puzzle">the whole puzzle</a> turns on that.</li>
+  <li><b>The air is far too thick.</b> Here vapor is about three times thinner than ice. In real air
+  it is about a million times thinner.</li>
+  <li><b>It is flat.</b> This is really an endless bar with a snowflake for a cross section.</li>
+</ul>

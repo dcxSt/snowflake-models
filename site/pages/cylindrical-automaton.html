@@ -1,0 +1,61 @@
+<h2>A slice through a round snowflake</h2>
+<p>Make every hexagon a circle. A snowflake that grew flat becomes a coin, and one that grew tall
+becomes a pencil stub. The arms are gone, but the contest between the flat faces and the sides is
+still there, in three dimensions, for the price of a two-dimensional grid. The plate shows a slice
+down the middle.</p>
+<div class="tries">
+  <button data-try="coin">−15 °C: a coin</button>
+  <button data-try="pencil">−5 °C: a pencil stub</button>
+</div>
+
+<h2>The puzzle, in one picture</h2>
+<p>In the 1930s Ukichiro Nakaya grew snowflakes in the lab and charted which weather makes which
+shape. As the air gets colder you get plates, then columns, then plates again, then columns again.
+The strip above the sliders shows it. Why would ice keep changing its mind?</p>
+<p>It comes down to how hard it is to start a new layer. A molecule that lands alone on a smooth facet
+soon leaves again. It takes a few of them, close together, to form an island that lasts. That puts up
+a barrier, and the chance of sticking is</p>
+<math display="block"><mi>α</mi><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><msub><mi>σ</mi><mn>0</mn></msub><mo>/</mo><mi>σ</mi></mrow></msup></math>
+<p>where <i>σ</i><sub>0</sub> is the barrier and <i>σ</i> is the supersaturation right at the surface.
+Kenneth Libbrecht and Mark Rickerby measured the barriers on wide facets in 2013. If the faces have
+the lower one the crystal grows tall, and if the sides do it grows flat.</p>
+<div id="barriers"></div>
+<p class="note">Switch “Barriers” under the plate between wide and narrow facets to compare. The dots
+mark the temperature you picked.</p>
+<button data-try="wide">Use the wide-facet numbers at −15 °C</button>
+<p>That gives a stubby column at the temperature where nature grows its thinnest plates. The curves
+cross only once, so they can’t explain a diagram that changes its mind three times.</p>
+
+<h2>Edges play by different rules</h2>
+<p>The rim of a thin plate is a facet too, but its outermost strip can be only about 50 nm wide.
+Libbrecht’s idea is that molecules leak onto such a strip from the corners beside it and help new
+layers get started. It works only near the temperature where that kind of facet starts to melt at its
+surface: about −4 °C for the faces and −14 °C for the sides. At −15 °C it cuts the barrier on the rim
+from 3.5% to 0.19%.</p>
+<button data-try="narrow">Use the narrow-facet numbers</button>
+<p>Now look at the sticking under the plate. Nearly everything that reaches the rim stays, and hardly
+anything stays on the faces. That is a snowflake. The <a href="../#puzzle">front page</a> grows the
+whole diagram this way.</p>
+
+<h2>More moisture, more trouble</h2>
+<p>A corner sits in moister air than the middle of a facet. In dry air the facet can make up for that,
+and you get a solid block. In moist air the middle falls behind for good, so columns go hollow and
+plates split in two. Real ones do both.</p>
+<div class="tries">
+  <button data-try="solid">Dry: a solid block</button>
+  <button data-try="hollow">Moist, −5 °C: hollow</button>
+  <button data-try="split">Moist, −15 °C: split</button>
+</div>
+
+<h2>Where it parts ways with ice</h2>
+<ul>
+  <li><b>It is the one that was checked.</b> In 2015 Libbrecht and five colleagues ran a model like
+  this until it matched the shapes and speeds of three crystals grown at −15 °C. As far as they know,
+  nobody had matched measurements over a range of humidity before.</li>
+  <li><b>The narrow-facet rule is a hypothesis.</b> Libbrecht calls its physics “somewhat speculative”,
+  and also “the only viable option currently available”. This page applies it to every facet, however
+  wide, which is a shortcut.</li>
+  <li><b>On this grid π is 3.31.</b> A round edge is a staircase of square cells, so surfaces that run
+  at odd angles grow up to 8% too fast. Smaller cells don’t help, because the staircase has the same
+  shape at every size.</li>
+</ul>

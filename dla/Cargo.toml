@@ -1,0 +1,8 @@
+[package]
+name = "dla"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+path = "dla.rs"
+crate-type = ["cdylib", "rlib"]

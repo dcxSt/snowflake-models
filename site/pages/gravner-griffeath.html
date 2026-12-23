@@ -1,0 +1,77 @@
+<h2>Four steps, over and over</h2>
+<p>Janko Gravner and David Griffeath are mathematicians, and they named these crystals <em>snowfakes</em>.
+Space is a stack of hexagonal grids. A cell that touches the ice can hold two kinds of water: vapor,
+and a half-frozen film. At every tick:</p>
+<ol>
+  <li><b>Diffuse.</b> Vapor evens out with the neighbors, first within a layer and then between
+  layers.</li>
+  <li><b>Freeze.</b> Next to the ice, most of the vapor joins the film.</li>
+  <li><b>Attach.</b> A cell whose film has reached a threshold, β, turns to ice for good.</li>
+  <li><b>Melt.</b> A small share of the film, μ, goes back to vapor.</li>
+</ol>
+<button data-try="plate">Grow their standard crystal</button>
+<p>Drag the plate to turn the crystal. Dark ice froze first. Only one part in 24 is computed, and the
+rest are copies: the arms are all alike, each arm is its own mirror image, and so are top and
+bottom.</p>
+<p>β does the work of sticking. Here a cell sitting on a flat face needs 2.5 units of water, one
+against a side needs 2, and one tucked into a corner needs only 1. So hollows fill in quickly, and flat
+places stay flat.</p>
+
+<h2>From fern to bare star</h2>
+<p>These four differ in one number, the density of the vapor.</p>
+<div class="tries">
+  <button data-try="fern">0.105: a fern</button>
+  <button data-try="star">0.1: a winter star</button>
+  <button data-try="bare">0.09: a bare star</button>
+  <button data-try="tips">0.082: broad tips</button>
+</div>
+<p>The last one has just 22% less vapor than the first.</p>
+
+<h2>Why melt a growing crystal?</h2>
+<p>Because otherwise the side branches choke it.</p>
+<button data-try="solid">Grow the winter star without melting</button>
+<p>Melting works like a flat tax. A little vapor leaks off the surface everywhere. The tips reach into
+moist air and hardly notice. The gaps between the branches had very little to begin with, and there
+the growth stops. A light tax prunes the crystal, and a heavy one wears away everything
+interesting.</p>
+
+<h2>A thicker start</h2>
+<p>The standard crystal starts from a hexagon one cell thick. Make it three cells thick, and change
+nothing else.</p>
+<div class="tries">
+  <button data-try="thick">Start with three layers</button>
+  <button data-try="open">Cut it open</button>
+</div>
+<p>Now the top and the bottom both reach fresher air than the middle, so they race ahead as two
+separate plates. Many real snowflakes are double like this. It is easy to miss, because you usually
+see them from above.</p>
+
+<h2>Snowflakes that change their minds</h2>
+<p>A crystal can start in one kind of weather and finish in another. Grow a hollow column first, then
+switch to numbers that favor plates. A plate grows on each end. The Japanese name for this shape is
+<i>tsuzumi</i>, after a drum shaped like an hourglass, and you can catch real ones on your sleeve.</p>
+<div class="tries">
+  <button data-try="drum">A column, then plates</button>
+  <button data-try="sprouts">A plate, then ferns</button>
+</div>
+
+<h2>And a few odd ones</h2>
+<div class="tries">
+  <button data-try="hollow">A hollow column</button>
+  <button data-try="butterfly">A butterflake</button>
+  <button data-try="falling">One that falls</button>
+</div>
+<p>The last one has vapor drifting past, the way air streams past a falling crystal. That gives it a
+pattern on one side and leaves the other nearly blank. Turn it over to check.</p>
+
+<h2>Where it parts ways with ice</h2>
+<ul>
+  <li><b>It has 23 dials.</b> Seven each for freezing, attaching and melting, plus the vapor density
+  and the wind. You can’t look up any of them for real ice, and the authors call choosing them “an
+  arduous and imprecise task”. A lifelike crystal shows what these rules can do. It doesn’t show
+  that ice follows them.</li>
+  <li><b>The vapor can’t keep up.</b> It is only about ten times thinner than the ice, where real vapor
+  is about a million times thinner. Around a real snowflake the vapor has plenty of time to settle, and
+  here it is still on its way.</li>
+</ul>
+<p>Both complaints lead to <a href="../kelly-boyer/">the next model</a>.</p>

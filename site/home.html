@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to grow a snowflake</title>
+<meta name="description" content="Nine models of how snowflakes grow, from a rule you can check by hand to real physics in three dimensions. They all run in your browser.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/site.js"></script>
+<script type="module" src="js/home.js"></script>
+</head>
+<body class="home">
+<header class="top">
+<a class="brand" href="./" aria-current="page">Snowflake models</a>
+<nav aria-label="Models">
+$links
+</nav>
+<a class="github" href="$github">GitHub</a>
+</header>
+
+<main>
+<section class="hero">
+<div class="plate"><canvas id="hero" role="img" aria-label="A snowflake growing outward from a speck of ice"></canvas></div>
+<div class="hello">
+<h1>How to grow a snowflake</h1>
+<p>Here are nine ways. The first is a rule you can check by hand, and the last ones grow crystals from the
+physics of real ice. They all run right here, so take them apart and see what each one gets wrong.</p>
+<button id="another" type="button">Grow another</button>
+<p class="aside">This one is falling through weather that keeps changing. Its six arms never talk to each
+other. They only share the weather.</p>
+</div>
+</section>
+
+<section class="part">
+<h2>Getting there, and staying there</h2>
+<p>A snowflake isn’t a frozen raindrop. It is a crystal that grows out of thin air, one water molecule at a
+time, and every molecule has two hurdles to clear.</p>
+<div class="pair">
+<p><b>It has to get there.</b> Vapor drifts around at random, and the crystal has already emptied the air
+close by. Whatever sticks out reaches moister air, grows faster, and sticks out further. That runaway makes
+<em>arms</em>.</p>
+<p><b>It has to stay.</b> A smooth, flat side offers little to hold on to, so most molecules leave again.
+Everything else grows out of the way, until only those slow sides are left. That makes <em>facets</em>.</p>
+</div>
+<p>Size decides which of the two wins. A small crystal has plenty of vapor within reach, so all that matters is
+who stays. A big one has to draw its vapor from far away, and then all that matters is who gets there
+first.</p>
+<figure>
+<canvas id="sizes" class="wide still" role="img" aria-label="Four crystals of the same size. While they are small they are all hexagons. As they grow, the ones with the stickiest sides turn into six-armed stars first."></canvas>
+<label class="slider"><span class="name">Size, from tip to tip</span><input id="size" type="range" min="0" max="2.6" step="any"><output id="size-now"></output></label>
+<figcaption class="note">The only difference is how many of the molecules that hit a flat side stay there. Drag
+the slider to grow them all at once. More about this in <a href="front-tracking/">front tracking</a>.</figcaption>
+</figure>
+</section>
+
+<section class="part" id="puzzle">
+<h2>Ice keeps changing its mind</h2>
+<p>In 1936 Ukichiro Nakaya grew the first snowflake in a lab, on a rabbit hair, and then charted which weather
+makes which shape. As it gets colder you get plates, then columns, then plates again, then columns again. For
+some 75 years nobody could say why.</p>
+<p>Kenneth Libbrecht’s answer is that ice plays by different rules at its edges. On the narrow rim of a plate a
+new layer can start far more easily than on a wide facet, but only near certain temperatures. Here is the
+whole chart, growing on your computer right now from those numbers. Each picture is a crystal seen from the
+side.</p>
+<figure>
+<div id="nakaya-controls" class="controls"></div>
+<canvas id="nakaya" class="wide" role="img" aria-label="A chart of crystals by temperature and supersaturation. With the numbers for narrow facets it shows plates, columns, plates and columns as it gets colder, like in the lab. With those for wide facets there are only plates and then columns."></canvas>
+<p id="nakaya-says" class="note" aria-live="polite"></p>
+</figure>
+<p>Blue crystals are wider than they are tall, green ones are taller, and the strip at the bottom shows what
+grows in the lab. The dashed line is how moist it gets inside a cloud. Now switch to wide facets. Those numbers
+were measured carefully, and yet they turn the plates at −15 °C into columns. That was the puzzle.</p>
+<p>It isn’t settled. Libbrecht calls the physics behind the narrow facets “somewhat speculative”, and also “the
+only viable option currently available”. The <a href="cylindrical-automaton/">page on coins and pencils</a> takes
+it apart.</p>
+</section>
+
+<section class="part" id="models">
+<h2>Nine ways to grow one</h2>
+<p>Getting the vapor right is the easy part. The models differ mostly in how they treat the surface. They are in
+order, from toy rules to real physics, but you can start anywhere.</p>
+</section>
+<div class="cards">
+$cards
+</div>
+
+<section class="part">
+<h2>What nobody knows yet</h2>
+<ul>
+<li><b>What makes ice sticky?</b> How well each kind of facet holds on has been measured. Nobody can yet work it
+out from how water molecules behave.</li>
+<li><b>Do any of these grow real snowflakes?</b> Libbrecht has published
+<a href="https://arxiv.org/abs/2306.13087">206 lab crystals</a>, each with the temperature, humidity and time it
+took. The same paper says it isn’t clear that any 3D model can reproduce them.</li>
+<li><b>How do you compute a facet?</b> Tilt one by a degree or two and it can get a hundred times stickier. Every
+method here has some trouble with that.</li>
+</ul>
+</section>
+
+<section class="part">
+<h2>Run it at home</h2>
+<p>Every model also comes as one short Python file that is easy to read and easy to break:</p>
+<pre class="shell"><code>git clone $github
+cd snowflake-models
+pip install numpy matplotlib
+python simple-automaton/reiter.py</code></pre>
+<p>The versions on this site are written in Rust and compiled to WebAssembly, with nothing else in between.
+Everything is <a href="$github">on GitHub</a>, along with a longer write-up of each model.</p>
+<p>The list of models started from Chapter 5 of Kenneth Libbrecht’s <em>Snow Crystals</em>, which has a
+<a href="https://arxiv.org/abs/1910.06389">free preprint</a> and is the best place to read on.</p>
+</section>
+</main>
+</body>
+</html>

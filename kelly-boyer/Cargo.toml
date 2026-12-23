@@ -1,0 +1,8 @@
+[package]
+name = "kelly_boyer"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+path = "kelly_boyer.rs"
+crate-type = ["cdylib", "rlib"]

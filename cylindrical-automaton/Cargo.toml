@@ -1,0 +1,8 @@
+[package]
+name = "cylinder"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+path = "cylinder.rs"
+crate-type = ["cdylib", "rlib"]

@@ -1,0 +1,44 @@
+<h2>A random walk grows a crystal</h2>
+<p>Release a molecule somewhere far off. It wanders without any plan until it bumps into the ice, and
+it freezes where it hits. Then release the next one.</p>
+<button data-try="one">Follow one molecule at a time</button>
+<p>The circles are a shortcut. If the nearest ice is a distance <i>d</i> away, a wanderer must cross
+the circle of radius <i>d</i> before it can touch anything, and by symmetry it is equally likely to
+cross it anywhere. So it can jump straight to a random point on the circle.</p>
+<button data-try="many">Now a few thousand a second</button>
+<p>Thomas Witten and Leonard Sander came up with this in 1981 to explain wispy smoke. It turned out to
+be wrong about smoke and right about metal deposits, colonies of bacteria, and air pushed into oil.
+It also looks a good deal like lightning.</p>
+
+<h2>Why it looks like lightning</h2>
+<p>The chance of finding a wanderer at any given spot settles down to the same equation as the vapor
+around a snowflake. It is also the equation for the voltage around a charged piece of metal, and the
+crystal acts like a lightning rod. Most molecules hit the tips, and hardly any find their way down
+between the branches.</p>
+<button data-try="tips">Light up the latest arrivals</button>
+<p>So a tip that gets ahead stays ahead. That is the runaway that gives snowflakes their arms, too.</p>
+
+<h2>Thinner as it grows</h2>
+<p>Make a solid disc ten times wider and it has 100 times as many cells. These crystals get only
+about 51 times as many, because the count grows like the radius to the power 1.71. Every time one
+gets ten times wider, its average density halves.</p>
+<div id="slope"></div>
+<p class="note">Point at the chart to read off the numbers. One small crystal is a noisy measurement:
+nine in ten give a slope between 1.66 and 1.96. Bigger ones come closer to 1.71.</p>
+<p>Nobody has derived that 1.71. A friend of Sander’s heard about it and went home to solve it
+exactly over the weekend. “He could not do it,” Sander wrote in 2000, “and no one has succeeded since
+then.”</p>
+
+<h2>Two things ice has</h2>
+<p><b>Slow facets.</b> Here everything sticks at first touch, so nothing ever grows flat. Let
+molecules bounce off, and they get to explore the gaps before they settle.</p>
+<button data-try="slippery">Let 98 out of 100 bounce off</button>
+<p>You get a compact lump. Keep going and it would branch in the end, at a size of roughly
+1/<i>s</i> cells. The <a href="../spherical-automaton/">ball of ice</a> tells the same story in real
+units.</p>
+<p><b>A sense of direction.</b> Nothing tells a tip which way to go, so chance keeps splitting it. The
+six directions of this grid are a hint, but one stray molecule at a time drowns it out. So make each
+cell wait until it has been hit 60 times.</p>
+<button data-try="quiet">Wait for 60 hits</button>
+<p>With the noise averaged away, the hint is enough, and six main arms start to show. A real
+snowflake has an enormous supply of molecules to average over.</p>

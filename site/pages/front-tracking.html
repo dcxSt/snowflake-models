@@ -1,0 +1,59 @@
+<h2>Just the outline</h2>
+<p>Here the surface of the crystal is a chain of points, and each one moves outward at the speed the
+physics asks for: how fast molecules arrive, times the chance α that they stick. The air needs no grid.
+You can turn the equation for the vapor into one for the surface alone, in which every stretch of
+surface feels every other.</p>
+<p>It starts as a round speck of ice, 10 µm across. Only one thing makes six directions special: a
+surface that faces that way is ten times less sticky.</p>
+<button data-try="grow">Grow it</button>
+
+<h2>The slowest sides win</h2>
+<p>Why does the circle turn into a hexagon? Because its facets are slow. The parts in between rush ahead,
+shrink, and vanish into a corner. So a growing crystal ends up wearing its slowest faces.</p>
+<button data-try="round">Make every direction equally sticky</button>
+<p>Now no direction is special, and it stays round. At least until the tiniest flaws in the arithmetic
+have grown into bumps, because a bump always reaches moister air than a dent.</p>
+
+<h2>A flat side isn’t flat</h2>
+<p>That should worry you. The corners of a hexagon reach into moister air than the middle of each side.
+So how can a whole side move forward in step?</p>
+<p>By sagging. As the middle falls behind, the surface there tilts a little. A tilted surface is a
+staircase of molecular steps, and steps are where molecules stick. So α goes up just enough to make up
+for the drier air.</p>
+<button data-try="sag">Magnify the sag</button>
+<div id="side"></div>
+<p class="note">Vapor falls toward the middle and sticking rises. Multiply the two and you get the growth,
+which is the same all along the side.</p>
+<p>When this crystal is 40 µm across, the middle hangs back by less than 3 nm. That is about eight layers
+of molecules, and it is all it takes to keep the sides of a snowflake straight.</p>
+
+<h2>Until it can’t</h2>
+<p>α is a probability, so it can’t go above 1. Once a side is so wide that no amount of tilt makes up the
+difference, its middle is left behind for good, and the crystal grows arms. How soon that happens depends
+on how slow the facets were.</p>
+<div class="tries">
+  <button data-try="tenth">α = 0.1</button>
+  <button data-try="third">α = 0.03</button>
+  <button data-try="hundredth">α = 0.01</button>
+</div>
+<p>In this model the sides hold until the crystal is about 1.7 µm divided by α in radius, so 17 µm for the
+first and 170 for the last. That is why small snow crystals are plain hexagons and big ones have arms.</p>
+
+<h2>A test that couldn’t tell</h2>
+<p>In 2012 three mathematicians, John Barrett, Harald Garcke and Robert Nürnberg, let only the sticking
+vary, much like here. They got six arms but no facets, and concluded that slow facets can’t explain flat
+sides. In their test α ran from 1 on the facets to 1000 in between. By the rule above, facets like that
+can stay flat only up to 1.7 µm, and their crystal started out at 5.</p>
+<button data-try="test">Let α run from 1 to 100</button>
+<p>The sides go straight from bulging out to caving in, and never hold flat in between. That is what the
+rule predicts, so the test says nothing about facets that really are slow. Kenneth Libbrecht, who had
+suggested it, called the conclusion “likely not correct”.</p>
+
+<h2>Where it parts ways with ice</h2>
+<ul>
+  <li><b>It is flat.</b> This is really an endless bar with a hexagon for a cross section.</li>
+  <li><b>Half of α is made up.</b> Nobody has measured how sticky the directions between two facets are.
+  And on a real facet α depends on the vapor too.</li>
+  <li><b>It is hard to do in 3D.</b> The chain becomes a mesh of triangles that has to stretch, split and
+  mend itself as arms and hollows form.</li>
+</ul>

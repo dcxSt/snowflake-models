@@ -1,0 +1,59 @@
+<h2>Nobody told it where the surface is</h2>
+<p>Every point in space has a number, φ. It is −1 in vapor and +1 in ice, and slides smoothly from one to
+the other over a few cells. The surface is wherever φ happens to cross zero. So nothing has to be
+tracked, and when two branches touch, they simply merge.</p>
+<div class="tries">
+  <button data-try="fern">Grow one</button>
+  <button data-try="bare">Show φ and nothing else</button>
+</div>
+<div id="profile"></div>
+<p class="note">φ across the surface, at the tip of an arm. The dashed line is where it settles when the
+surface is at rest, tanh(<i>x</i>/√2). The vapor runs out just where it is needed most.</p>
+
+<h2>The trick with 1/35</h2>
+<p>A surface like this likes to be smooth and round. The way to get corners out of it is surface tension.
+Let that vary with direction, six times around the circle:</p>
+<math display="block"><mi>γ</mi><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn><mo>+</mo><mi>ε</mi><mi>cos</mi><mspace width="0.17em"/><mn>6</mn><mi>θ</mi></math>
+<p>Whether a surface is willing to face a given way depends on its <em>stiffness</em>, γ + γ″.
+Differentiating twice brings down a factor of 36. So a wobble of just 1/35, less than 3%, is enough to turn
+the stiffness negative in some directions. The crystal skips those altogether, and a skipped direction is
+a corner.</p>
+<canvas id="rest" class="still" style="aspect-ratio: 2.2" role="img" aria-label="The shape with the least surface energy. It is a circle without any variation, a rounded hexagon below 1/35 and a hexagon with sharp corners above it."></canvas>
+<p class="note">The shape a crystal with this ε would settle into if it stopped growing.</p>
+<div class="tries">
+  <button data-try="none">ε = 0</button>
+  <button data-try="little">ε = 0.02</button>
+  <button data-try="lots">ε = 0.2</button>
+</div>
+<p>With no variation at all you get four arms. Those come from the square grid underneath, which has a sense
+of direction of its own. It takes only 2% to drown that out.</p>
+
+<h2>Moist air, dry air</h2>
+<div class="tries">
+  <button data-try="moist">A fern</button>
+  <button data-try="star">A star</button>
+  <button data-try="plate">A plate</button>
+</div>
+<p>In 2017 Gilles Demange and three colleagues grew fifteen kinds of snowflake this way in 3D, from ferns to
+capped columns. This is a flat version of their model.</p>
+
+<h2>Right shapes, wrong reason</h2>
+<p>Real snowflakes have facets because molecules stick to them slowly. Here that effect was dropped to save
+computing time, and the facets were put back by way of surface tension. With ε at 0.2 it is 50% higher in some
+directions than in others. On real ice, Kenneth Libbrecht argues, it hardly varies.</p>
+<p>So do it the other way around. Make surface tension the same in every direction, and let flat facets
+respond 20 times more slowly.</p>
+<button data-try="slow">Slow facets instead</button>
+<p>That grows a hexagon too, and then arms with flat ends, just like in
+<a href="../front-tracking/">front tracking</a>. So a lifelike picture can’t tell you which of the two real
+ice does. For that you have to go and measure.</p>
+
+<h2>Where it parts ways with ice</h2>
+<ul>
+  <li><b>The ice is hardly denser than the vapor.</b> Here it is less than 2 times denser. Real ice is about a
+  million times denser, so it grows far more slowly, and waiting for that on a computer would take
+  forever.</li>
+  <li><b>The surface is far too thick.</b> Six cells, on an arm that is 160 cells long. On a real snowflake it
+  is a few molecules.</li>
+  <li><b>Dry air is out of reach.</b> That is where the simplest crystals grow.</li>
+</ul>

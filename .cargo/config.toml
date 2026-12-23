@@ -1,0 +1,3 @@
+# Every current browser has these instructions, and they make the 3D models several times faster.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "target-feature=+simd128"]

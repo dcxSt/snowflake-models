@@ -1,0 +1,8 @@
+[package]
+name = "phase"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+path = "phase.rs"
+crate-type = ["cdylib", "rlib"]

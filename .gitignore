@@ -1,0 +1,9 @@
+# made by cargo, by site/build.py and by Python
+/target/
+/dist/
+__pycache__/
+
+# the picture a model saves where you run it
+/*.png
+/*/*.png
+!/assets/*.png

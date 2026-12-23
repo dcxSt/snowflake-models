@@ -1,0 +1,49 @@
+<h2>Make the ice 100 times less sticky</h2>
+<p>Two balls of ice start out 1 µm in radius, in the same moist air at −15 °C. On the left, every
+molecule that hits the ice sticks. On the right, only one in a hundred does. How far behind will the
+right one end up?</p>
+<button data-try="race">Start the race</button>
+<p>At first the left ball grows 13.5 times faster. By 10 µm it is down to 2.4 times, and by 100 µm to
+only 1.14 times. The stickiness hardly matters any more.</p>
+<p>That is because a molecule that bounces off a big ball is likely to hit it again, and again,
+before it wanders away. A surface that turns down 99 hits out of 100 still ends up with most of the
+molecules that come near.</p>
+
+<h2>Two bottlenecks</h2>
+<p>This is the one growing crystal that can be solved exactly:</p>
+<math display="block">
+  <mi>v</mi><mo>=</mo>
+  <mfrac><mrow><mi>α</mi><mspace width=".15em"/><msub><mi>α</mi><mtext>air</mtext></msub></mrow><mrow><mi>α</mi><mo>+</mo><msub><mi>α</mi><mtext>air</mtext></msub></mrow></mfrac>
+  <mspace width=".2em"/><msub><mi>v</mi><mtext>kin</mtext></msub><mi>σ</mi>
+  <mspace width="2em"/><mtext>where</mtext><mspace width="1em"/>
+  <msub><mi>α</mi><mtext>air</mtext></msub><mo>=</mo>
+  <mfrac><msub><mi>X</mi><mn>0</mn></msub><mi>R</mi></mfrac>
+</math>
+<p>Here <i>σ</i> is how much more vapor the air holds than ice needs, <i>R</i> is the radius of the
+ball, and <i>v</i><sub>kin</sub> is 208 µm/s. The smaller of the two α’s is in charge.</p>
+<div id="speeds"></div>
+<p class="note">The dots follow the race. A flat line means the surface is the bottleneck, and a
+falling one means the air is.</p>
+<p>They change places at the radius <i>X</i><sub>0</sub>/α. The length <i>X</i><sub>0</sub> is only
+0.145 µm, about the distance a molecule flies between collisions in ordinary air. So ice that catches
+one molecule in a hundred is in charge of its own growth up to 15 µm. After that, the air is.</p>
+<div class="tries">
+  <button data-try="tiny">Start 10 times smaller</button>
+  <button data-try="thousand">Catch only 1 in 1000</button>
+</div>
+
+<h2>Why this matters for snowflakes</h2>
+<p><b>Small crystals have facets.</b> While the surface is in charge, the slowest parts of it decide
+the shape. Those are the smooth facets, so a young snowflake is a neat hexagonal prism.</p>
+<p><b>Big crystals have branches.</b> Once the air is in charge, whatever sticks out into moister air
+wins, and corners stick out.</p>
+<p><b>Measuring α is hard.</b> Watch a big crystal grow and you learn about the air. To see the
+surface you need a tiny crystal or hardly any air. Kenneth Libbrecht and Mark Rickerby
+<a href="https://doi.org/10.1016/j.jcrysgro.2013.04.037">used both in 2013</a>, with crystals 3 to
+30 µm across and most of the air pumped out.</p>
+
+<h2>Why snowflakes aren’t balls</h2>
+<p>A ball has to drain more and more air as it grows, so it keeps slowing down. In air at 20%
+supersaturation it needs 23 hours to reach a radius of 1 mm. The arm of a real snowflake covers that
+in about 17 minutes, because its tip stays about 1 µm in radius however long the arm gets.</p>
+<p>Branching is how a crystal gets big while staying small.</p>

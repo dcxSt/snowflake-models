@@ -1,0 +1,8 @@
+[package]
+name = "snowfake"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+path = "snowfake.rs"
+crate-type = ["cdylib", "rlib"]
